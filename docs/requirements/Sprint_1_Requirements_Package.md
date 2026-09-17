@@ -1,0 +1,29 @@
+# Sprint 1 Requirements and Planning Package
+
+## Project Information
+
+**Project:** Automated Test Tracking System  
+**Sprint:** Sprint 1 – Requirements and Planning  
+**Sprint Period:** September 7–20, 2026  
+**Package Coordinator:** Ahmed Adekoya  
+
+## Sprint 1 Deliverables
+
+| Deliverable | Owner | Reviewer | Status | File or Link |
+|---|---|---|---|---|
+| GitHub repository, sprint board, and prioritized backlog | Ahmed Adekoya | Luma Fisher | In Review | [View repository](https://github.com/Olaniife/Automated-Test-Tracking-System) |
+| Technical requirements and automation workflow | Syed Aziz | Kendrick Kwiwongbaye | Pending | Link will be added |
+| Backend setup plan and initial structure | Kendrick Kwiwongbaye | Syed Aziz | Pending | Link will be added |
+| GUI requirements and screen list | Zulaykha Malik | Luma Fisher | Pending | Link will be added |
+| User roles, permissions, and user stories | Luma Fisher | Ahmed Adekoya | Pending | Link will be added |
+| Acceptance criteria, test scenarios, and sample-data requirements | Abhishek Adile | Syed Aziz | Pending | Link will be added |
+
+## Completion Standard
+
+Sprint 1 will be complete when:
+
+- All required planning documents have been uploaded.
+- Each assigned reviewer has reviewed the corresponding deliverable.
+- Required corrections have been completed.
+- The product backlog has been approved.
+- All Sprint 1 GitHub cards have been moved to Completed.
