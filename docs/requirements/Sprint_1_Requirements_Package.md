@@ -15,7 +15,7 @@
 | Technical requirements and automation workflow | Syed Aziz | Kendrick Kwiwongbaye | Pending | Link will be added |
 | Backend setup plan and initial structure | Kendrick Kwiwongbaye | Syed Aziz | Pending | Link will be added |
 | GUI requirements and screen list | Zulaykha Malik | Luma Fisher | Pending | Link will be added |
-| User roles, permissions, and user stories | Luma Fisher | Ahmed Adekoya | Pending | Link will be added |
+| User roles, permissions, and user stories | Luma Fisher | Ahmed Adekoya | Approved – September 20, 2026 | [System Requirements](Automated%20Test%20Tracking%20System.docx), [User Requirements](Sprint%201_User%20requirements.xlsx), [Combined Use-Case Diagram](Diagram_1.pptx), [Role Diagrams](Diagram_2.pptx) |
 | Acceptance criteria, test scenarios, and sample-data requirements | Abhishek Adile | Syed Aziz | Pending | Link will be added |
 
 ## Completion Standard
