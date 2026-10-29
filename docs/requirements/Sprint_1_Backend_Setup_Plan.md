@@ -418,8 +418,3 @@ The setup steps below will be tested and documented in detail during Sprint 3:
 | Identify the routes needed for users, projects, test cases, executions, results, and defects | Section 6 | ✅ |
 | List the required Python packages | Section 7 | ✅ |
 
-## Approval Record
-
-| Reviewer | Decision | Review Date | Comments |
-|---|---|---|---|
-| Syed Aziz | Pending | — | — |
