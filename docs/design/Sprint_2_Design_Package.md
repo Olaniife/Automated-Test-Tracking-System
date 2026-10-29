@@ -18,7 +18,7 @@ This design package contains the database, application, graphical user interface
 |---|---|---|---|---|
 | Updated backlog and compiled design package | Ahmed Adekoya | Luma Fisher | In Progress | This document |
 | EER model, database schema, keys, relationships, and business rules | Syed Aziz | Abhishek Adile | Pending Submission | Link will be added |
-| Flask application architecture and database-connection plan | Kendrick Kwiwongbaye | Syed Aziz | Pending Submission | Link will be added |
+| Flask application architecture and database-connection plan | Kendrick Kwiwongbaye | Syed Aziz | In Review | [Flask Architecture and Connection Plan](Sprint_2_Flask_Architecture_and_Connection_Plan.md) |
 | GUI wireframes and navigation flow | Zulaykha Malik | Luma Fisher | Pending Submission | Link will be added |
 | Requirements traceability record and design decisions | Luma Fisher | Ahmed Adekoya | Pending Submission | Link will be added |
 | Data dictionary and Third Normal Form review | Abhishek Adile | Syed Aziz | Pending Submission | Link will be added |
