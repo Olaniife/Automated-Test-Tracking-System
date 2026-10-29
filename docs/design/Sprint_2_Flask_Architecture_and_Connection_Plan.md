@@ -746,7 +746,7 @@ The script below turns the tables proposed in Section 8.3 into MySQL statements.
 
 **Running it on a MySQL server:** open the script in a SQL tab and run it. It creates the `automated_test_tracking` database, the 11 tables, and the lookup values for roles, priorities, and statuses. It requires MySQL 8.0.16 or newer, because earlier versions do not enforce `CHECK` constraints.
 
-**Testing status:** the tables and columns were checked against Section 8.3, and each key and constraint was tested with valid and invalid sample records, for example a duplicate username, an invalid severity, a project that ends before it starts, a second result for the same execution, and deleting a test case that has executions. The script has not yet been run on a MySQL server.
+**Testing status:** the tables and columns were checked against Section 8.3, and each key and constraint was tested with valid and invalid sample records, for example a duplicate username, an invalid severity, a project that ends before it starts, a second result for the same execution, and deleting a test case that has executions. The script was then run on MySQL 8.0.46 during Sprint 3 testing and loaded without errors (see the [Sprint 3 Backend Setup and Test Results](../setup/Sprint_3_Backend_Setup_and_Test_Results.md)).
 
 ```sql
 -- Automated Test Tracking System: draft MySQL schema
