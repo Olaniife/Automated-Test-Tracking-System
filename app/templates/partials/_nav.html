@@ -14,6 +14,12 @@
         <li class="nav-item"><a class="nav-link {% if endpoint.startswith('test_cases.') %}active{% endif %}" href="{{ url_for('test_cases.list_test_cases') }}">Test cases</a></li>
         <li class="nav-item"><a class="nav-link {% if endpoint.startswith('executions.') %}active{% endif %}" href="{{ url_for('executions.list_executions') }}">Executions</a></li>
         <li class="nav-item"><a class="nav-link {% if endpoint.startswith('defects.') %}active{% endif %}" href="{{ url_for('defects.list_defects') }}">Defects</a></li>
+        {% if current_user.can("search_records") %}
+        <li class="nav-item"><a class="nav-link {% if endpoint.startswith('search.') %}active{% endif %}" href="{{ url_for('search.search') }}">Search</a></li>
+        {% endif %}
+        {% if current_user.can("view_reports") %}
+        <li class="nav-item"><a class="nav-link {% if endpoint.startswith('reports.') %}active{% endif %}" href="{{ url_for('reports.index') }}">Reports</a></li>
+        {% endif %}
         {% if current_user.can("view_environments") %}
         <li class="nav-item"><a class="nav-link {% if endpoint.startswith('environments.') %}active{% endif %}" href="{{ url_for('environments.list_environments') }}">Environments</a></li>
         {% endif %}

@@ -7,6 +7,9 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
   <h1 class="h3 m-0">#{{ defect.defect_id }}: {{ defect.title }} {{ status_badge(defect.status.status_name) }}</h1>
   <div class="d-flex gap-2">
+    {% if current_user.can("record_executions") and defect.status.status_name == "Resolved" %}
+    <a class="btn btn-success btn-sm" href="{{ url_for('defects.retest', defect_id=defect.defect_id) }}">Retest fix</a>
+    {% endif %}
     {% if can_update_resolution %}
     <a class="btn btn-primary btn-sm" href="{{ url_for('defects.update_resolution', defect_id=defect.defect_id) }}">Update status</a>
     {% endif %}

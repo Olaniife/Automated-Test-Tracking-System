@@ -4,10 +4,12 @@ from sqlalchemy import or_
 
 from app.extensions import db
 from app.forms.common import ActionForm
+from app.forms.transaction_forms import HandoverForm
 from app.forms.user_forms import UserForm
 from app.models import Role, User
-from app.utils.lookups import int_arg, role_choices, text_arg
-from app.utils.permissions import ADMINISTRATOR, permission_required
+from app.services.transactions import TransactionRefused, hand_over_defects, unresolved_defects_of
+from app.utils.lookups import developer_choices, int_arg, role_choices, text_arg
+from app.utils.permissions import ADMINISTRATOR, DEVELOPER, permission_required
 from app.utils.saving import commit_changes, has_errors
 
 bp = Blueprint("users", __name__, url_prefix="/users")
@@ -83,7 +85,12 @@ def new_user():
 @permission_required("manage_users")
 def user_detail(user_id):
     user = db.get_or_404(User, user_id)
-    return render_template("users/detail.html", user=user, action_form=ActionForm())
+    return render_template(
+        "users/detail.html",
+        user=user,
+        open_defects=unresolved_defects_of(user) if user.has_role(DEVELOPER) else [],
+        action_form=ActionForm(),
+    )
 
 
 @bp.route("/<int:user_id>/edit", methods=["GET", "POST"])
@@ -132,3 +139,45 @@ def activate_user(user_id):
         user.is_active = True
         commit_changes(f"The account for {user.username} was reactivated.")
     return redirect(url_for("users.user_detail", user_id=user.user_id))
+
+
+@bp.route("/<int:user_id>/handover", methods=["GET", "POST"])
+@permission_required("manage_users")
+def handover(user_id):
+    """Predefined transaction: move a Developer's unresolved defects to another Developer."""
+    user = db.get_or_404(User, user_id)
+    defects = unresolved_defects_of(user)
+    if not defects:
+        flash(f"{user.full_name} has no unresolved defects to hand over.", "info")
+        return redirect(url_for("users.user_detail", user_id=user.user_id))
+
+    form = HandoverForm()
+    form.to_user_id.choices = [
+        (choice_id, name) for choice_id, name in developer_choices() if choice_id != user.user_id
+    ]
+    if form.validate_on_submit():
+        if form.deactivate.data and user.user_id == current_user.user_id:
+            form.deactivate.errors.append("You cannot deactivate your own account.")
+        if not has_errors(form):
+            try:
+                moved = hand_over_defects(
+                    from_user=user,
+                    to_user=db.session.get(User, form.to_user_id.data),
+                    deactivate=form.deactivate.data,
+                )
+            except TransactionRefused as refusal:
+                db.session.rollback()
+                flash(str(refusal), "danger")
+            else:
+                message = f"{len(moved)} defect(s) were handed over"
+                message += " and the account was deactivated." if form.deactivate.data else "."
+                if commit_changes(message):
+                    return redirect(url_for("users.user_detail", user_id=user.user_id))
+    return render_template(
+        "shared/form.html",
+        form=form,
+        title=f"Hand over {user.full_name}'s unresolved defects",
+        subtitle=f"{len(defects)} unresolved defect(s): "
+        + ", ".join(f"#{defect.defect_id}" for defect in defects),
+        cancel_url=url_for("users.user_detail", user_id=user.user_id),
+    )

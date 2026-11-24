@@ -5,7 +5,10 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h1 class="h3 m-0">Test executions</h1>
   {% if current_user.can("record_executions") %}
-  <a class="btn btn-primary btn-sm" href="{{ url_for('executions.new_execution') }}">Record execution</a>
+  <div class="d-flex gap-2">
+    <a class="btn btn-primary btn-sm" href="{{ url_for('executions.record_run') }}">Record test run</a>
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('executions.new_execution') }}">Start execution, result later</a>
+  </div>
   {% endif %}
 </div>
 <form method="get" class="row g-2 mb-3 filter-bar">

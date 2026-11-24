@@ -42,7 +42,22 @@ PAGES = [
     ("/defects/{defect}/resolution", (ADMIN,)),
     ("/users/", (ADMIN,)),
     ("/users/new", (ADMIN,)),
+    ("/executions/record-run", (ADMIN, TESTER)),
+    ("/search/", ROLES),
+    ("/search/?q=Sample", ROLES),
+    ("/reports/", ROLES),
 ]
+REPORT_SLUGS = (
+    "failed-tests",
+    "unresolved-defects",
+    "repeated-failures",
+    "execution-history",
+    "results-by-environment",
+    "project-status",
+)
+# Every role can view the reports; only Administrators and Test Managers can download them.
+PAGES += [(f"/reports/{slug}", ROLES) for slug in REPORT_SLUGS]
+PAGES += [(f"/reports/{slug}/export", (ADMIN, MANAGER)) for slug in REPORT_SLUGS]
 
 # (action, roles that may do it). Sent as POST requests.
 ACTIONS = [
@@ -94,8 +109,8 @@ def test_actions_are_refused_for_other_roles(setup, action, role):
     [
         (ADMIN, "Users</a>", True),
         (MANAGER, "Users</a>", False),
-        (TESTER, "Record execution", True),
-        (DEV, "Record execution", False),
+        (TESTER, "Record test run", True),
+        (DEV, "Record test run", False),
         (MANAGER, "New project", True),
         (TESTER, "New project", False),
     ],

@@ -13,7 +13,7 @@
       <a class="btn btn-primary btn-sm" href="{{ url_for('executions.record_result', execution_id=execution.execution_id) }}">Record result</a>
       <a class="btn btn-outline-primary btn-sm" href="{{ url_for('executions.edit_execution', execution_id=execution.execution_id) }}">Edit</a>
       {% elif test_case.status.status_name == "Active" %}
-      <a class="btn btn-outline-primary btn-sm" href="{{ url_for('executions.new_execution', test_case_id=test_case.test_case_id) }}">Run again</a>
+      <a class="btn btn-outline-primary btn-sm" href="{{ url_for('executions.record_run', test_case_id=test_case.test_case_id) }}">Run again</a>
       {% endif %}
     {% endif %}
     {% if current_user.can("delete_records") %}

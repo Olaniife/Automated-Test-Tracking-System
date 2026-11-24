@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">Reports</h1>
+<p class="text-muted">Choose a report, set the filters, and view the results.{% if current_user.can("generate_reports") %} Each report can also be downloaded as a CSV file.{% endif %}</p>
+<div class="row g-3">
+  {% for report in reports %}
+  <div class="col-md-6 col-lg-4">
+    <a class="card h-100 text-decoration-none" href="{{ url_for('reports.show', slug=report.slug) }}">
+      <div class="card-body">
+        <h2 class="h6 card-title">{{ report.title }}</h2>
+        <p class="card-text small text-muted mb-0">{{ report.description }}</p>
+      </div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

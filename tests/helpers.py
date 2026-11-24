@@ -11,6 +11,7 @@ from app.models import (
     Defect,
     Priority,
     Project,
+    ProjectAssignment,
     Role,
     Status,
     TestCase,
@@ -202,3 +203,86 @@ def sign_in_as(app, account, password=SAMPLE_PASSWORD):
 
 def page_text(response):
     return response.get_data(as_text=True)
+
+
+def create_report_data(app, people):
+    """A project with known executions and defects, so report numbers can be checked exactly.
+
+    Project P has test cases A, B, C, D (Active) and X (Inactive), two environments, and
+    seven executions in March 2026:
+
+        a1  A  E1  03-01 10:00  Failed   defects d1 (Critical, Assigned) and d4 (Trivial, Closed)
+        a2  A  E2  03-05 10:00  Failed   defects d2 (Major, Open, not assigned) and d3 (Minor, Resolved)
+        a3  A  E1  03-10 10:00  Passed
+        b1  B  E1  03-05 11:00  Failed   no defect
+        b2  B  E2  03-10 11:00  Passed
+        c1  C  E1  03-07 09:00  Blocked
+        c2  C  E2  03-08 09:00  no result
+
+    Project Q (On Hold) has one Active test case that was never run.
+    """
+    with database(app) as make:
+        manager = make.session.get(User, people[TEST_MANAGER].id)
+        tester = make.session.get(User, people[TESTER].id)
+        developer = make.session.get(User, people[DEVELOPER].id)
+        project = make.project(manager, project_name=unique("Report Project"), start_date=date(2026, 3, 1))
+        other = make.project(
+            manager,
+            project_name=unique("Report Project Q"),
+            status=Status.lookup(Status.PROJECT, "On Hold"),
+        )
+        for user in (tester, developer):
+            make.session.add(ProjectAssignment(project=project, user=user))
+        env1 = make.environment()
+        env1.environment_name = unique("Report Env 1")
+        env2 = make.environment()
+        env2.environment_name = unique("Report Env 2")
+        cases = {name: make.test_case(project, tester) for name in "ABCDX"}
+        cases["X"].status = Status.lookup(Status.TEST_CASE, "Inactive")
+        other_case = make.test_case(other, tester)
+
+        def run(name, environment, day, hour, result):
+            execution = make.execution(cases[name], environment, tester, when=datetime(2026, 3, day, hour, 0))
+            if result:
+                make.result(execution, result)
+            return execution
+
+        runs = {
+            "a1": run("A", env1, 1, 10, "Failed"),
+            "a2": run("A", env2, 5, 10, "Failed"),
+            "a3": run("A", env1, 10, 10, "Passed"),
+            "b1": run("B", env1, 5, 11, "Failed"),
+            "b2": run("B", env2, 10, 11, "Passed"),
+            "c1": run("C", env1, 7, 9, "Blocked"),
+            "c2": run("C", env2, 8, 9, None),
+        }
+        priority = make.priority
+        defects = {
+            "d1": make.defect(runs["a1"], tester, "Assigned", severity="Critical", priority=priority("High"),
+                              assignee=developer, reported_date=datetime(2026, 3, 1, 12, 0)),
+            "d2": make.defect(runs["a2"], tester, "Open", severity="Major", priority=priority("Critical"),
+                              title="=SUM(1,1) report check", reported_date=datetime(2026, 3, 5, 12, 0)),
+            "d3": make.defect(runs["a2"], tester, "Resolved", severity="Minor", assignee=developer,
+                              reported_date=datetime(2026, 3, 5, 13, 0)),
+            "d4": make.defect(runs["a1"], tester, "Closed", severity="Trivial",
+                              reported_date=datetime(2026, 3, 1, 13, 0)),
+        }
+        make.session.flush()
+        data = SimpleNamespace(
+            project=project.project_id,
+            project_name=project.project_name,
+            other_project=other.project_id,
+            other_project_name=other.project_name,
+            env1=env1.environment_id,
+            env1_name=env1.environment_name,
+            env2=env2.environment_id,
+            env2_name=env2.environment_name,
+            cases={name: test_case.test_case_id for name, test_case in cases.items()},
+            codes={name: test_case.case_code for name, test_case in cases.items()},
+            other_case=other_case.test_case_id,
+            runs={name: execution.execution_id for name, execution in runs.items()},
+            defects={name: defect.defect_id for name, defect in defects.items()},
+            tester=tester.user_id,
+            developer=developer.user_id,
+        )
+    return data

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import status_badge, severity_badge %}
+{% block title %}{{ report.title }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{ url_for('reports.index') }}">Reports</a></li><li class="breadcrumb-item active">{{ report.title }}</li></ol></nav>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+  <h1 class="h3 m-0">{{ report.title }}</h1>
+  {% if can_export and result is not none %}
+  <a class="btn btn-outline-primary btn-sm" href="{{ url_for('reports.export', slug=report.slug, **request.args.to_dict()) }}">Download CSV</a>
+  {% endif %}
+</div>
+<p class="text-muted">{{ report.description }}</p>
+
+<form method="get" class="card card-body mb-3 filter-bar">
+  <div class="row g-2 align-items-end">
+    {% for field in fields %}
+    <div class="col-sm-6 col-lg-3">
+      {{ field.label(class="form-label small mb-1") }}
+      {% if field.type == "SelectField" %}
+        {{ field(class="form-select form-select-sm" ~ (" is-invalid" if field.errors else "")) }}
+      {% else %}
+        {{ field(class="form-control form-control-sm" ~ (" is-invalid" if field.errors else "")) }}
+      {% endif %}
+      {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    </div>
+    {% endfor %}
+    <div class="col-sm-6 col-lg-3 d-flex gap-2">
+      <button class="btn btn-primary btn-sm" type="submit">Run report</button>
+      <a class="btn btn-link btn-sm" href="{{ url_for('reports.show', slug=report.slug) }}">Clear</a>
+    </div>
+  </div>
+</form>
+
+{% if result is none %}
+<div class="alert alert-warning">Please correct the filters above, then run the report again.</div>
+{% else %}
+<div class="row g-3 mb-3">
+  {% for label, value in result.summary %}
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card h-100"><div class="card-body py-2">
+      <div class="text-muted small">{{ label }}</div>
+      <div class="stat-value summary-value">{% if value is none %}n/a{% elif label.endswith("rate") %}{{ value }}%{% else %}{{ value }}{% endif %}</div>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+{% if result.truncated %}
+<div class="alert alert-info">Only the first 1,000 rows are shown. Add filters to narrow the report.</div>
+{% endif %}
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-sm table-hover mb-0" id="report-table">
+      <thead><tr>{% for column in result.columns %}<th{% if column.kind in ("number", "percent") %} class="text-end"{% endif %}>{{ column.label }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in result.rows %}
+        <tr>
+          {% for column in result.columns %}
+          {% set value = row[column.key] %}
+          <td{% if column.kind in ("number", "percent") %} class="text-end"{% endif %}>
+            {%- if value is none -%}<span class="text-muted">n/a</span>
+            {%- elif column.kind == "link" -%}<a href="{{ value.url }}">{{ value.text }}</a>
+            {%- elif column.kind == "datetime" -%}{{ value|datetime }}
+            {%- elif column.kind == "date" -%}{{ value|date }}
+            {%- elif column.kind == "status" -%}{{ status_badge(value) }}
+            {%- elif column.kind == "severity" -%}{{ severity_badge(value) }}
+            {%- elif column.kind == "percent" -%}{{ value }}%
+            {%- else -%}{{ value }}{%- endif -%}
+          </td>
+          {% endfor %}
+        </tr>
+        {% else %}
+        <tr><td colspan="{{ result.columns|length }}" class="text-center text-muted py-4">No records match these filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

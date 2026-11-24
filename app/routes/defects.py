@@ -6,8 +6,11 @@ from flask_login import current_user, login_required
 from app.extensions import db
 from app.forms.common import ActionForm
 from app.forms.defect_forms import AssignDefectForm, DefectForm, ResolutionForm
-from app.models import Defect, Status, TestCase, TestExecution
+from app.forms.transaction_forms import RetestForm
+from app.models import Defect, Status, TestCase, TestEnvironment, TestExecution
+from app.services.transactions import TransactionRefused, apply_status, retest_defect
 from app.utils.lookups import (
+    active_environment_choices,
     developer_choices,
     int_arg,
     priority_choices,
@@ -22,9 +25,9 @@ from app.utils.saving import commit_changes, has_errors
 bp = Blueprint("defects", __name__, url_prefix="/defects")
 
 # Statuses a Developer may choose when updating a defect they are assigned to.
-# Closing and reopening are verification steps, so they are left to the Administrator.
+# Closing and reopening are verification steps, so they are left to the Administrator
+# or to a retest of the fix (see retest()).
 DEVELOPER_STATUSES = ("In Progress", "Resolved")
-UNRESOLVED_STATUSES = ("Open", "Assigned", "In Progress", "Reopened")
 
 
 def can_update_resolution(user, defect):
@@ -186,20 +189,55 @@ def update_resolution(defect_id):
     )
 
 
-def apply_status(defect, new_status):
-    """Change the status and keep the resolved and closed dates in step with it."""
-    now = datetime.now()
-    name = new_status.status_name
-    defect.status_id = new_status.status_id
-    if name == "Resolved":
-        defect.resolved_date = defect.resolved_date or now
-        defect.closed_date = None
-    elif name == "Closed":
-        defect.resolved_date = defect.resolved_date or now
-        defect.closed_date = defect.closed_date or now
-    elif name in UNRESOLVED_STATUSES:
-        defect.resolved_date = None
-        defect.closed_date = None
+@bp.route("/<int:defect_id>/retest", methods=["GET", "POST"])
+@permission_required("record_executions")
+def retest(defect_id):
+    """Predefined transaction: run the test again to check a Resolved defect's fix."""
+    defect = db.get_or_404(Defect, defect_id)
+    test_case = defect.execution.test_case
+    if defect.status.status_name != "Resolved":
+        flash("Only a Resolved defect can be retested.", "warning")
+        return redirect(url_for("defects.defect_detail", defect_id=defect.defect_id))
+    if test_case.status.status_name != "Active":
+        flash(f"{test_case.case_code} is not Active, so it cannot be run.", "warning")
+        return redirect(url_for("defects.defect_detail", defect_id=defect.defect_id))
+
+    form = RetestForm()
+    form.environment_id.choices = active_environment_choices()
+    form.status_id.choices = [
+        (status_id, name)
+        for status_id, name in status_choices(Status.RESULT)
+        if name in ("Passed", "Failed")
+    ]
+    if not form.is_submitted():
+        form.environment_id.data = defect.execution.environment_id
+        form.execution_date.data = datetime.now().replace(second=0, microsecond=0)
+    if form.validate_on_submit():
+        result_status = db.session.get(Status, form.status_id.data)
+        try:
+            retest_defect(
+                defect=defect,
+                environment=db.session.get(TestEnvironment, form.environment_id.data),
+                tester=current_user._get_current_object(),
+                execution_date=form.execution_date.data,
+                result_status=result_status,
+                actual_result=form.actual_result.data.strip(),
+                configuration_notes=(form.configuration_notes.data or "").strip(),
+            )
+        except TransactionRefused as refusal:
+            db.session.rollback()
+            flash(str(refusal), "danger")
+        else:
+            outcome = "closed" if result_status.status_name == "Passed" else "reopened"
+            if commit_changes(f"The retest was recorded and defect #{defect.defect_id} was {outcome}."):
+                return redirect(url_for("defects.defect_detail", defect_id=defect.defect_id))
+    return render_template(
+        "shared/form.html",
+        form=form,
+        title=f"Retest the fix for defect #{defect.defect_id}",
+        subtitle=f"{test_case.case_code}: {test_case.title}. Expected result: {test_case.expected_result}",
+        cancel_url=url_for("defects.defect_detail", defect_id=defect.defect_id),
+    )
 
 
 @bp.route("/<int:defect_id>/delete", methods=["POST"])

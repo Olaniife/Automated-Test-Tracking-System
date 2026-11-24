@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import status_badge, severity_badge %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Search</h1>
+<form method="get" class="card card-body mb-3 filter-bar">
+  <div class="row g-2 align-items-end">
+    {% for field in [form.q, form.record_type, form.project_id, form.test_case_id, form.status_id, form.environment_id, form.assigned_to, form.severity, form.date_from, form.date_to] %}
+    <div class="{{ 'col-lg-6' if field.name == 'q' else 'col-sm-6 col-lg-3' }}">
+      {{ field.label(class="form-label small mb-1") }}
+      {% if field.type == "SelectField" %}
+        {{ field(class="form-select form-select-sm" ~ (" is-invalid" if field.errors else "")) }}
+      {% else %}
+        {{ field(class="form-control form-control-sm" ~ (" is-invalid" if field.errors else ""), placeholder=("Name, ID, title, description, or notes" if field.name == "q" else "")) }}
+      {% endif %}
+      {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    </div>
+    {% endfor %}
+    <div class="col-sm-6 col-lg-3 d-flex gap-2">
+      <button class="btn btn-primary btn-sm" type="submit">Search</button>
+      <a class="btn btn-link btn-sm" href="{{ url_for('search.search') }}">Clear</a>
+    </div>
+  </div>
+  <p class="form-text mb-0 mt-2">Each filter applies only to the records it describes. For example, Severity finds defects only, and a status such as "Result: Failed" finds executions only.</p>
+</form>
+
+{% if searched %}
+  {% if not sections %}
+  <div class="alert alert-info">No record type matches all of the chosen filters. Remove a filter and try again.</div>
+  {% endif %}
+  {% for section in sections %}
+  <div class="card mb-3" id="results-{{ section.record_type }}">
+    <div class="card-header d-flex justify-content-between">
+      <span>{{ {"projects": "Projects", "test_cases": "Test cases", "executions": "Executions", "defects": "Defects"}[section.record_type] }}</span>
+      <span class="text-muted small">{{ section.total }} found{% if section.total > section.items|length %}, first {{ section.items|length }} shown{% endif %}</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0">
+        {% if section.record_type == "projects" %}
+        <thead><tr><th>Project</th><th>Status</th><th>Start</th><th>Test cases</th></tr></thead>
+        <tbody>
+          {% for project in section.items %}
+          <tr><td><a href="{{ url_for('projects.project_detail', project_id=project.project_id) }}">{{ project.project_name }}</a></td><td>{{ status_badge(project.status.status_name) }}</td><td>{{ project.start_date|date }}</td><td>{{ project.test_cases|length }}</td></tr>
+          {% else %}<tr><td colspan="4" class="text-muted text-center py-3">No projects found.</td></tr>{% endfor %}
+        </tbody>
+        {% elif section.record_type == "test_cases" %}
+        <thead><tr><th>Test case</th><th>Project</th><th>Priority</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for test_case in section.items %}
+          <tr><td><a href="{{ url_for('test_cases.test_case_detail', test_case_id=test_case.test_case_id) }}">{{ test_case.case_code }}: {{ test_case.title }}</a></td><td>{{ test_case.project.project_name }}</td><td>{{ test_case.priority.priority_name }}</td><td>{{ status_badge(test_case.status.status_name) }}</td></tr>
+          {% else %}<tr><td colspan="4" class="text-muted text-center py-3">No test cases found.</td></tr>{% endfor %}
+        </tbody>
+        {% elif section.record_type == "executions" %}
+        <thead><tr><th>Execution</th><th>Date</th><th>Test case</th><th>Environment</th><th>Tester</th><th>Result</th></tr></thead>
+        <tbody>
+          {% for execution in section.items %}
+          <tr><td><a href="{{ url_for('executions.execution_detail', execution_id=execution.execution_id) }}">#{{ execution.execution_id }}</a></td><td>{{ execution.execution_date|datetime }}</td><td>{{ execution.test_case.case_code }}: {{ execution.test_case.title }}</td><td>{{ execution.environment.environment_name }}</td><td>{{ execution.tester.full_name }}</td><td>{% if execution.result %}{{ status_badge(execution.result.status.status_name) }}{% else %}<span class="text-muted">Not recorded</span>{% endif %}</td></tr>
+          {% else %}<tr><td colspan="6" class="text-muted text-center py-3">No executions found.</td></tr>{% endfor %}
+        </tbody>
+        {% else %}
+        <thead><tr><th>Defect</th><th>Title</th><th>Project</th><th>Severity</th><th>Status</th><th>Assigned to</th></tr></thead>
+        <tbody>
+          {% for defect in section.items %}
+          <tr><td><a href="{{ url_for('defects.defect_detail', defect_id=defect.defect_id) }}">#{{ defect.defect_id }}</a></td><td>{{ defect.title }}</td><td>{{ defect.execution.test_case.project.project_name }}</td><td>{{ severity_badge(defect.severity) }}</td><td>{{ status_badge(defect.status.status_name) }}</td><td>{{ defect.assignee.full_name if defect.assignee else "Not assigned" }}</td></tr>
+          {% else %}<tr><td colspan="6" class="text-muted text-center py-3">No defects found.</td></tr>{% endfor %}
+        </tbody>
+        {% endif %}
+      </table>
+    </div>
+  </div>
+  {% endfor %}
+{% elif not form.errors %}
+<p class="text-muted">Enter words to look for, choose filters, or both. Results are grouped by record type.</p>
+{% endif %}
+{% endblock %}

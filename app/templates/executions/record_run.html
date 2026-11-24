@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import render_field %}
+{% block title %}Record a test run{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <h1 class="h3 mb-1">Record a test run</h1>
+    <p class="text-muted">The execution, its result, and a defect for a failure are saved together. If anything cannot be saved, nothing is saved.</p>
+    <form method="post">
+      {{ form.hidden_tag() }}
+      <div class="card mb-3">
+        <div class="card-header">Execution</div>
+        <div class="card-body">
+          {{ render_field(form.test_case_id) }}
+          {{ render_field(form.environment_id) }}
+          {{ render_field(form.execution_date) }}
+          {{ render_field(form.configuration_notes) }}
+        </div>
+      </div>
+      <div class="card mb-3">
+        <div class="card-header">Result</div>
+        <div class="card-body">
+          {{ render_field(form.status_id) }}
+          {{ render_field(form.actual_result) }}
+          {{ render_field(form.notes) }}
+        </div>
+      </div>
+      <div class="card mb-3">
+        <div class="card-header">Defect (only for a Failed result)</div>
+        <div class="card-body">
+          {{ render_field(form.create_defect) }}
+          <div id="defect-fields">
+            {{ render_field(form.defect_title) }}
+            {{ render_field(form.defect_description) }}
+            {{ render_field(form.defect_severity) }}
+            {{ render_field(form.defect_priority_id) }}
+          </div>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">Save test run</button>
+      <a href="{{ url_for('executions.list_executions') }}" class="btn btn-link">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  // Show the defect fields only while "Create a defect" is ticked.
+  (function () {
+    var box = document.getElementById("create_defect");
+    var fields = document.getElementById("defect-fields");
+    function update() { fields.hidden = !box.checked; }
+    box.addEventListener("change", update);
+    update();
+  })();
+</script>
+{% endblock %}

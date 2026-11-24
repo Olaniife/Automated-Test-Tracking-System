@@ -21,6 +21,25 @@ def text_arg(name):
     return request.args.get(name, "").strip()
 
 
+def optional_int(value):
+    """Turn a drop-down value into a whole number, or None for the blank "All" choice."""
+    if value in (None, ""):
+        return None
+    return int(value)
+
+
+def with_blank(choices, label):
+    """Put a blank "All ..." choice in front of a drop-down list used as a filter."""
+    return [("", label)] + list(choices)
+
+
+def test_case_choices():
+    test_cases = db.session.execute(
+        db.select(TestCase).join(TestCase.project).order_by(Project.project_name, TestCase.case_code)
+    ).scalars()
+    return [(test_case.test_case_id, test_case_label(test_case)) for test_case in test_cases]
+
+
 def status_choices(category):
     statuses = db.session.execute(
         db.select(Status).filter_by(category=category).order_by(Status.status_id)

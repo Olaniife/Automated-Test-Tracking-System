@@ -7,7 +7,7 @@
   <h1 class="h3 m-0">{{ test_case.case_code }}: {{ test_case.title }} {{ status_badge(test_case.status.status_name) }}</h1>
   <div class="d-flex gap-2">
     {% if current_user.can("record_executions") and test_case.status.status_name == "Active" %}
-    <a class="btn btn-primary btn-sm" href="{{ url_for('executions.new_execution', test_case_id=test_case.test_case_id) }}">Record execution</a>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('executions.record_run', test_case_id=test_case.test_case_id) }}">Record test run</a>
     {% endif %}
     {% if current_user.can("manage_test_cases") %}
     <a class="btn btn-outline-primary btn-sm" href="{{ url_for('test_cases.edit_test_case', test_case_id=test_case.test_case_id) }}">Edit</a>
