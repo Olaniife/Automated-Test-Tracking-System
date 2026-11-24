@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import status_badge, severity_badge, empty_row %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 m-0">Dashboard</h1>
+  <div class="d-flex gap-2">
+    {% if current_user.can("record_executions") %}
+    <a class="btn btn-primary btn-sm" href="{{ url_for('executions.new_execution') }}">Record execution</a>
+    {% endif %}
+    {% if current_user.can("manage_test_cases") %}
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('test_cases.new_test_case') }}">New test case</a>
+    {% endif %}
+    {% if current_user.can("manage_projects") %}
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('projects.new_project') }}">New project</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  {% for label, key, link in [
+      ("Projects", "projects", url_for("projects.list_projects")),
+      ("Test cases", "test_cases", url_for("test_cases.list_test_cases")),
+      ("Executions", "executions", url_for("executions.list_executions")),
+      ("Unresolved defects", "unresolved_defects", url_for("defects.list_defects"))] %}
+  <div class="col-6 col-lg-3">
+    <a class="card stat-card text-decoration-none h-100" href="{{ link }}">
+      <div class="card-body">
+        <div class="text-muted small">{{ label }}</div>
+        <div class="stat-value" id="total-{{ key }}">{{ totals[key] }}</div>
+      </div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header">Results recorded</div>
+      <ul class="list-group list-group-flush">
+        {% for name, total in result_counts.items() %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          {{ status_badge(name) }}<span>{{ total }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header">Recent executions</div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>#</th><th>Test case</th><th>Environment</th><th>Date</th><th>Result</th></tr></thead>
+          <tbody>
+            {% for execution in recent_executions %}
+            <tr>
+              <td><a href="{{ url_for('executions.execution_detail', execution_id=execution.execution_id) }}">{{ execution.execution_id }}</a></td>
+              <td>{{ execution.test_case.case_code }}: {{ execution.test_case.title }}</td>
+              <td>{{ execution.environment.environment_name }}</td>
+              <td>{{ execution.execution_date|datetime }}</td>
+              <td>{% if execution.result %}{{ status_badge(execution.result.status.status_name) }}{% else %}<span class="text-muted">Not recorded</span>{% endif %}</td>
+            </tr>
+            {% else %}
+            {{ empty_row(5, "No executions have been recorded yet.") }}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if current_user.has_role("Developer") %}
+<div class="card mt-4">
+  <div class="card-header">Defects assigned to me</div>
+  <div class="table-responsive">
+    <table class="table table-sm mb-0">
+      <thead><tr><th>#</th><th>Title</th><th>Severity</th><th>Status</th><th>Assigned</th></tr></thead>
+      <tbody>
+        {% for defect in my_defects %}
+        <tr>
+          <td><a href="{{ url_for('defects.defect_detail', defect_id=defect.defect_id) }}">{{ defect.defect_id }}</a></td>
+          <td>{{ defect.title }}</td>
+          <td>{{ severity_badge(defect.severity) }}</td>
+          <td>{{ status_badge(defect.status.status_name) }}</td>
+          <td>{{ defect.assigned_date|datetime }}</td>
+        </tr>
+        {% else %}
+        {{ empty_row(5, "No open defects are assigned to you.") }}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

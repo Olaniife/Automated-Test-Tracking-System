@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import post_button, empty_row %}
+{% block title %}Test environments{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 m-0">Test environments</h1>
+  {% if current_user.can("manage_environments") %}
+  <a class="btn btn-primary btn-sm" href="{{ url_for('environments.new_environment') }}">New environment</a>
+  {% endif %}
+</div>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Name</th><th>Operating system</th><th>Browser</th><th>Version</th><th>Status</th>{% if current_user.can("manage_environments") %}<th></th>{% endif %}</tr></thead>
+      <tbody>
+        {% for environment in environments %}
+        <tr>
+          <td>{{ environment.environment_name }}{% if environment.configuration %}<div class="small text-muted text-prewrap">{{ environment.configuration }}</div>{% endif %}</td>
+          <td>{{ environment.operating_system }}</td>
+          <td>{{ environment.browser or "" }}</td>
+          <td>{{ environment.software_version or "" }}</td>
+          <td>{% if environment.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}</td>
+          {% if current_user.can("manage_environments") %}
+          <td class="text-end text-nowrap">
+            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('environments.edit_environment', environment_id=environment.environment_id) }}">Edit</a>
+            {{ post_button(url_for('environments.delete_environment', environment_id=environment.environment_id), "Delete", "outline-danger", "Delete this environment?") }}
+          </td>
+          {% endif %}
+        </tr>
+        {% else %}
+        {{ empty_row(6, "No test environments have been added yet.") }}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

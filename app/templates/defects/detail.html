@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import post_button, status_badge, severity_badge %}
+{% block title %}Defect #{{ defect.defect_id }}{% endblock %}
+{% block content %}
+{% set execution = defect.execution %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{ url_for('defects.list_defects') }}">Defects</a></li><li class="breadcrumb-item active">#{{ defect.defect_id }}</li></ol></nav>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 m-0">#{{ defect.defect_id }}: {{ defect.title }} {{ status_badge(defect.status.status_name) }}</h1>
+  <div class="d-flex gap-2">
+    {% if can_update_resolution %}
+    <a class="btn btn-primary btn-sm" href="{{ url_for('defects.update_resolution', defect_id=defect.defect_id) }}">Update status</a>
+    {% endif %}
+    {% if current_user.can("assign_defects") and defect.status.status_name != "Closed" %}
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('defects.assign_defect', defect_id=defect.defect_id) }}">{{ "Reassign" if defect.assignee else "Assign" }}</a>
+    {% endif %}
+    {% if current_user.can("create_defects") %}
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('defects.edit_defect', defect_id=defect.defect_id) }}">Edit</a>
+    {% endif %}
+    {% if current_user.can("delete_records") %}
+    {{ post_button(url_for('defects.delete_defect', defect_id=defect.defect_id), "Delete", "outline-danger", "Delete this defect? This cannot be undone.") }}
+    {% endif %}
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header">Details</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Severity</dt><dd class="col-sm-8">{{ severity_badge(defect.severity) }}</dd>
+          <dt class="col-sm-4">Priority</dt><dd class="col-sm-8">{{ defect.priority.priority_name }}</dd>
+          <dt class="col-sm-4">Description</dt><dd class="col-sm-8 text-prewrap">{{ defect.description }}</dd>
+          <dt class="col-sm-4">Found in</dt><dd class="col-sm-8"><a href="{{ url_for('executions.execution_detail', execution_id=execution.execution_id) }}">Execution #{{ execution.execution_id }}</a>, {{ execution.test_case.case_code }}: {{ execution.test_case.title }} ({{ execution.test_case.project.project_name }})</dd>
+          <dt class="col-sm-4">Corrective action</dt><dd class="col-sm-8 text-prewrap">{{ defect.corrective_action or "" }}</dd>
+          <dt class="col-sm-4">Resolution notes</dt><dd class="col-sm-8 text-prewrap">{{ defect.resolution_notes or "" }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-header">History</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-5">Reported by</dt><dd class="col-sm-7">{{ defect.reporter.full_name }}</dd>
+          <dt class="col-sm-5">Reported</dt><dd class="col-sm-7">{{ defect.reported_date|datetime }}</dd>
+          <dt class="col-sm-5">Assigned to</dt><dd class="col-sm-7">{{ defect.assignee.full_name if defect.assignee else "Not assigned" }}</dd>
+          <dt class="col-sm-5">Assigned</dt><dd class="col-sm-7">{{ defect.assigned_date|datetime }}</dd>
+          <dt class="col-sm-5">Resolved</dt><dd class="col-sm-7">{{ defect.resolved_date|datetime }}</dd>
+          <dt class="col-sm-5">Closed</dt><dd class="col-sm-7">{{ defect.closed_date|datetime }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

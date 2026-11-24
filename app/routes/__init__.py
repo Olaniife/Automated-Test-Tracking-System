@@ -1,10 +1,26 @@
+from app.routes.auth import bp as auth_bp
 from app.routes.dashboard import bp as dashboard_bp
+from app.routes.defects import bp as defects_bp
+from app.routes.environments import bp as environments_bp
+from app.routes.executions import bp as executions_bp
+from app.routes.projects import bp as projects_bp
+from app.routes.test_cases import bp as test_cases_bp
+from app.routes.users import bp as users_bp
 
 
 def register_blueprints(app):
     """Register the application's route groups.
 
-    Only a placeholder dashboard exists in Sprint 3. The auth, users, environments,
-    projects, test case, execution, and defect blueprints are added in Sprint 4 (issue #21).
+    Search and report routes are added in Sprint 5 (issue #27).
     """
-    app.register_blueprint(dashboard_bp)
+    for blueprint in (
+        auth_bp,
+        dashboard_bp,
+        users_bp,
+        environments_bp,
+        projects_bp,
+        test_cases_bp,
+        executions_bp,
+        defects_bp,
+    ):
+        app.register_blueprint(blueprint)

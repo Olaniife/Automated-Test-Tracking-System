@@ -1,0 +1,61 @@
+{# Reusable pieces for forms, buttons, and badges. #}
+
+{% macro render_field(field) %}
+  {% set invalid = "is-invalid" if field.errors else "" %}
+  <div class="mb-3">
+    {% if field.type == "BooleanField" %}
+      <div class="form-check">
+        {{ field(class="form-check-input " ~ invalid) }}
+        {{ field.label(class="form-check-label") }}
+      </div>
+    {% else %}
+      {{ field.label(class="form-label") }}
+      {% if field.type == "SelectField" %}
+        {{ field(class="form-select " ~ invalid) }}
+      {% elif field.type == "TextAreaField" %}
+        {{ field(class="form-control " ~ invalid, rows=4) }}
+      {% else %}
+        {{ field(class="form-control " ~ invalid) }}
+      {% endif %}
+    {% endif %}
+    {% for error in field.errors %}
+      <div class="invalid-feedback d-block">{{ error }}</div>
+    {% endfor %}
+    {% if field.description %}
+      <div class="form-text">{{ field.description }}</div>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{% macro render_form(form, submit_label="Save", cancel_url=None) %}
+  <form method="post">
+    {{ form.hidden_tag() }}
+    {% for field in form if field.type not in ("CSRFTokenField", "HiddenField") %}
+      {{ render_field(field) }}
+    {% endfor %}
+    <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+    {% if cancel_url %}
+      <a href="{{ cancel_url }}" class="btn btn-link">Cancel</a>
+    {% endif %}
+  </form>
+{% endmacro %}
+
+{% macro post_button(url, label, style="outline-secondary", confirm=None) %}
+  <form method="post" action="{{ url }}" class="d-inline"
+        {% if confirm %}onsubmit="return confirm({{ confirm|tojson|forceescape }});"{% endif %}>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-{{ style }} btn-sm">{{ label }}</button>
+  </form>
+{% endmacro %}
+
+{% macro status_badge(name) %}
+  <span class="badge text-bg-{{ status_styles.get(name, 'secondary') }}">{{ name }}</span>
+{% endmacro %}
+
+{% macro severity_badge(name) %}
+  <span class="badge text-bg-{{ severity_styles.get(name, 'secondary') }}">{{ name }}</span>
+{% endmacro %}
+
+{% macro empty_row(columns, message) %}
+  <tr><td colspan="{{ columns }}" class="text-center text-muted py-4">{{ message }}</td></tr>
+{% endmacro %}

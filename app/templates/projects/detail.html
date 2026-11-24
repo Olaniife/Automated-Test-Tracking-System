@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import post_button, status_badge, empty_row %}
+{% block title %}{{ project.project_name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{ url_for('projects.list_projects') }}">Projects</a></li><li class="breadcrumb-item active">{{ project.project_name }}</li></ol></nav>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 m-0">{{ project.project_name }} {{ status_badge(project.status.status_name) }}</h1>
+  {% if current_user.can("manage_projects") %}
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('projects.edit_project', project_id=project.project_id) }}">Edit</a>
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('projects.project_members', project_id=project.project_id) }}">Team members</a>
+    {{ post_button(url_for('projects.delete_project', project_id=project.project_id), "Delete", "outline-danger", "Delete this project? This cannot be undone.") }}
+  </div>
+  {% endif %}
+</div>
+<div class="card mb-4">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Description</dt><dd class="col-sm-9 text-prewrap">{{ project.description or "" }}</dd>
+      <dt class="col-sm-3">Dates</dt><dd class="col-sm-9">{{ project.start_date|date }}{% if project.end_date %} to {{ project.end_date|date }}{% endif %}</dd>
+      <dt class="col-sm-3">Created by</dt><dd class="col-sm-9">{{ project.creator.full_name }}</dd>
+      <dt class="col-sm-3">Team</dt>
+      <dd class="col-sm-9">
+        {% for assignment in project.assignments %}{{ assignment.user.full_name }} ({{ assignment.user.role.role_name }}){% if not loop.last %}, {% endif %}{% else %}<span class="text-muted">No team members yet</span>{% endfor %}
+      </dd>
+    </dl>
+  </div>
+</div>
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h2 class="h5 m-0">Test cases</h2>
+  {% if current_user.can("manage_test_cases") %}
+  <a class="btn btn-primary btn-sm" href="{{ url_for('test_cases.new_test_case', project_id=project.project_id) }}">New test case</a>
+  {% endif %}
+</div>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>ID</th><th>Title</th><th>Priority</th><th>Status</th><th>Runs</th></tr></thead>
+      <tbody>
+        {% for test_case in test_cases %}
+        <tr>
+          <td><a href="{{ url_for('test_cases.test_case_detail', test_case_id=test_case.test_case_id) }}">{{ test_case.case_code }}</a></td>
+          <td>{{ test_case.title }}</td>
+          <td>{{ test_case.priority.priority_name }}</td>
+          <td>{{ status_badge(test_case.status.status_name) }}</td>
+          <td>{{ test_case.executions|length }}</td>
+        </tr>
+        {% else %}
+        {{ empty_row(5, "This project has no test cases yet.") }}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

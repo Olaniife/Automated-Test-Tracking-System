@@ -2,6 +2,7 @@ from flask_login import UserMixin
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.extensions import db, login_manager
+from app.utils.permissions import role_has_permission
 
 
 class Role(db.Model):
@@ -64,10 +65,20 @@ class User(UserMixin, db.Model):
     def full_name(self):
         return f"{self.first_name} {self.last_name}"
 
+    def can(self, permission):
+        """True when this user's role has the permission in the approved matrix."""
+        return self.role is not None and role_has_permission(self.role.role_name, permission)
+
+    def has_role(self, role_name):
+        return self.role is not None and self.role.role_name == role_name
+
     def __repr__(self):
         return f"<User {self.username}>"
 
 
 @login_manager.user_loader
 def load_user(user_id):
-    return db.session.get(User, int(user_id))
+    user = db.session.get(User, int(user_id))
+    if user is None or not user.is_active:
+        return None  # a deactivated account is signed out on its next request
+    return user

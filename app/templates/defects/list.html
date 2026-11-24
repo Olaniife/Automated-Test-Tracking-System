@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import status_badge, severity_badge, empty_row %}
+{% block title %}Defects{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 m-0">Defects</h1>
+  {% if current_user.is_authenticated %}
+  <a class="btn btn-outline-primary btn-sm" href="{{ url_for('defects.list_defects', assigned=current_user.user_id) }}">Assigned to me</a>
+  {% endif %}
+</div>
+<form method="get" class="row g-2 mb-3 filter-bar">
+  <div class="col-md-3"><input type="search" name="q" value="{{ filters.q }}" class="form-control" placeholder="Search title" aria-label="Search"></div>
+  <div class="col-md-2">
+    <select name="project" class="form-select" aria-label="Project">
+      <option value="">All projects</option>
+      {% for project_id, name in projects %}<option value="{{ project_id }}" {% if filters.project == project_id %}selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select name="severity" class="form-select" aria-label="Severity">
+      <option value="">All severities</option>
+      {% for severity in severities %}<option value="{{ severity }}" {% if filters.severity == severity %}selected{% endif %}>{{ severity }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select name="priority" class="form-select" aria-label="Priority">
+      <option value="">All priorities</option>
+      {% for priority_id, name in priorities %}<option value="{{ priority_id }}" {% if filters.priority == priority_id %}selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select name="status" class="form-select" aria-label="Status">
+      <option value="">All statuses</option>
+      {% for status_id, name in statuses %}<option value="{{ status_id }}" {% if filters.status == status_id %}selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <select name="assigned" class="form-select" aria-label="Assigned to">
+      <option value="">Anyone or no one</option>
+      <option value="none" {% if filters.assigned == "none" %}selected{% endif %}>Not assigned</option>
+      {% for user_id, name in users %}<option value="{{ user_id }}" {% if filters.assigned == user_id|string %}selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3 d-flex gap-2">
+    <button class="btn btn-outline-primary" type="submit">Filter</button>
+    <a class="btn btn-link" href="{{ url_for('defects.list_defects') }}">Clear</a>
+  </div>
+</form>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>#</th><th>Title</th><th>Project</th><th>Severity</th><th>Priority</th><th>Status</th><th>Assigned to</th><th>Reported</th></tr></thead>
+      <tbody>
+        {% for defect in defects %}
+        <tr>
+          <td><a href="{{ url_for('defects.defect_detail', defect_id=defect.defect_id) }}">{{ defect.defect_id }}</a></td>
+          <td>{{ defect.title }}</td>
+          <td>{{ defect.execution.test_case.project.project_name }}</td>
+          <td>{{ severity_badge(defect.severity) }}</td>
+          <td>{{ defect.priority.priority_name }}</td>
+          <td>{{ status_badge(defect.status.status_name) }}</td>
+          <td>{{ defect.assignee.full_name if defect.assignee else "Not assigned" }}</td>
+          <td>{{ defect.reported_date|date }}</td>
+        </tr>
+        {% else %}
+        {{ empty_row(8, "No defects match these filters.") }}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

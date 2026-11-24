@@ -1,0 +1,24 @@
+/* Small additions to Bootstrap. The team's final styling can replace this file. */
+
+body {
+  background-color: #f6f7f9;
+}
+
+.stat-card .stat-value {
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+.table td,
+.table th {
+  vertical-align: middle;
+}
+
+.text-prewrap {
+  white-space: pre-wrap;
+}
+
+.filter-bar .form-select,
+.filter-bar .form-control {
+  min-width: 9rem;
+}

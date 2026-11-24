@@ -16,8 +16,10 @@ def create_app(config_name="development"):
     from app.routes import register_blueprints
     from app.utils.cli import register_commands
     from app.utils.errors import register_error_handlers
+    from app.utils.templating import register_template_helpers
 
     register_blueprints(app)
     register_error_handlers(app)
     register_commands(app)
+    register_template_helpers(app)
     return app

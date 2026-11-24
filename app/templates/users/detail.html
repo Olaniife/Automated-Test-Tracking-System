@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import post_button %}
+{% block title %}{{ user.full_name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{ url_for('users.list_users') }}">Users</a></li><li class="breadcrumb-item active">{{ user.username }}</li></ol></nav>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 m-0">{{ user.full_name }}</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('users.edit_user', user_id=user.user_id) }}">Edit</a>
+    {% if user.user_id != current_user.user_id %}
+      {% if user.is_active %}
+        {{ post_button(url_for('users.deactivate_user', user_id=user.user_id), "Deactivate", "outline-danger", "Deactivate this account? The person will no longer be able to sign in.") }}
+      {% else %}
+        {{ post_button(url_for('users.activate_user', user_id=user.user_id), "Reactivate", "outline-success") }}
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+<div class="card">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Username</dt><dd class="col-sm-9">{{ user.username }}</dd>
+      <dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ user.email }}</dd>
+      <dt class="col-sm-3">Role</dt><dd class="col-sm-9">{{ user.role.role_name }}</dd>
+      <dt class="col-sm-3">Account</dt><dd class="col-sm-9">{{ "Active" if user.is_active else "Inactive" }}</dd>
+      <dt class="col-sm-3">Created</dt><dd class="col-sm-9">{{ user.created_at|datetime }}</dd>
+      <dt class="col-sm-3">Projects</dt>
+      <dd class="col-sm-9">
+        {% for assignment in user.assignments %}
+          <a href="{{ url_for('projects.project_detail', project_id=assignment.project_id) }}">{{ assignment.project.project_name }}</a>{% if assignment.responsibility %} ({{ assignment.responsibility }}){% endif %}{% if not loop.last %}, {% endif %}
+        {% else %}<span class="text-muted">None</span>{% endfor %}
+      </dd>
+    </dl>
+  </div>
+</div>
+{% endblock %}

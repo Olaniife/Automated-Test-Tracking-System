@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import render_field %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-4">
+    <div class="card shadow-sm mt-4">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-3">Sign in</h1>
+        <form method="post">
+          {{ form.hidden_tag() }}
+          {{ render_field(form.login) }}
+          {{ render_field(form.password) }}
+          <button type="submit" class="btn btn-primary w-100">Sign in</button>
+        </form>
+      </div>
+    </div>
+    <p class="text-muted small text-center mt-3">Accounts are created by an Administrator.</p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import status_badge, empty_row %}
+{% block title %}Test cases{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 m-0">Test cases</h1>
+  {% if current_user.can("manage_test_cases") %}
+  <a class="btn btn-primary btn-sm" href="{{ url_for('test_cases.new_test_case') }}">New test case</a>
+  {% endif %}
+</div>
+<form method="get" class="row g-2 mb-3 filter-bar">
+  <div class="col-md-3"><input type="search" name="q" value="{{ filters.q }}" class="form-control" placeholder="Search ID or title" aria-label="Search"></div>
+  <div class="col-md-3">
+    <select name="project" class="form-select" aria-label="Project">
+      <option value="">All projects</option>
+      {% for project_id, name in projects %}<option value="{{ project_id }}" {% if filters.project == project_id %}selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select name="status" class="form-select" aria-label="Status">
+      <option value="">All statuses</option>
+      {% for status_id, name in statuses %}<option value="{{ status_id }}" {% if filters.status == status_id %}selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select name="priority" class="form-select" aria-label="Priority">
+      <option value="">All priorities</option>
+      {% for priority_id, name in priorities %}<option value="{{ priority_id }}" {% if filters.priority == priority_id %}selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2 d-flex gap-2">
+    <button class="btn btn-outline-primary" type="submit">Filter</button>
+    <a class="btn btn-link" href="{{ url_for('test_cases.list_test_cases') }}">Clear</a>
+  </div>
+</form>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Project</th><th>ID</th><th>Title</th><th>Priority</th><th>Status</th><th>Runs</th></tr></thead>
+      <tbody>
+        {% for test_case in test_cases %}
+        <tr>
+          <td>{{ test_case.project.project_name }}</td>
+          <td><a href="{{ url_for('test_cases.test_case_detail', test_case_id=test_case.test_case_id) }}">{{ test_case.case_code }}</a></td>
+          <td>{{ test_case.title }}</td>
+          <td>{{ test_case.priority.priority_name }}</td>
+          <td>{{ status_badge(test_case.status.status_name) }}</td>
+          <td>{{ test_case.executions|length }}</td>
+        </tr>
+        {% else %}
+        {{ empty_row(6, "No test cases match these filters.") }}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

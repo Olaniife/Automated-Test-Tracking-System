@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import post_button, status_badge, empty_row %}
+{% block title %}{{ test_case.case_code }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{ url_for('test_cases.list_test_cases') }}">Test cases</a></li><li class="breadcrumb-item"><a href="{{ url_for('projects.project_detail', project_id=test_case.project_id) }}">{{ test_case.project.project_name }}</a></li><li class="breadcrumb-item active">{{ test_case.case_code }}</li></ol></nav>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 m-0">{{ test_case.case_code }}: {{ test_case.title }} {{ status_badge(test_case.status.status_name) }}</h1>
+  <div class="d-flex gap-2">
+    {% if current_user.can("record_executions") and test_case.status.status_name == "Active" %}
+    <a class="btn btn-primary btn-sm" href="{{ url_for('executions.new_execution', test_case_id=test_case.test_case_id) }}">Record execution</a>
+    {% endif %}
+    {% if current_user.can("manage_test_cases") %}
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('test_cases.edit_test_case', test_case_id=test_case.test_case_id) }}">Edit</a>
+    {{ post_button(url_for('test_cases.delete_test_case', test_case_id=test_case.test_case_id), "Delete", "outline-danger", "Delete this test case? If it has execution history it will be marked Inactive instead.") }}
+    {% endif %}
+  </div>
+</div>
+<div class="card mb-4">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Priority</dt><dd class="col-sm-9">{{ test_case.priority.priority_name }}</dd>
+      <dt class="col-sm-3">Description and steps</dt><dd class="col-sm-9 text-prewrap">{{ test_case.description }}</dd>
+      <dt class="col-sm-3">Expected result</dt><dd class="col-sm-9 text-prewrap">{{ test_case.expected_result }}</dd>
+      <dt class="col-sm-3">Created by</dt><dd class="col-sm-9">{{ test_case.creator.full_name }} on {{ test_case.created_at|datetime }}</dd>
+    </dl>
+  </div>
+</div>
+<h2 class="h5">Execution history</h2>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>#</th><th>Date</th><th>Environment</th><th>Tester</th><th>Result</th></tr></thead>
+      <tbody>
+        {% for execution in test_case.executions|reverse %}
+        <tr>
+          <td><a href="{{ url_for('executions.execution_detail', execution_id=execution.execution_id) }}">{{ execution.execution_id }}</a></td>
+          <td>{{ execution.execution_date|datetime }}</td>
+          <td>{{ execution.environment.environment_name }}</td>
+          <td>{{ execution.tester.full_name }}</td>
+          <td>{% if execution.result %}{{ status_badge(execution.result.status.status_name) }}{% else %}<span class="text-muted">Not recorded</span>{% endif %}</td>
+        </tr>
+        {% else %}
+        {{ empty_row(5, "This test case has not been run yet.") }}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

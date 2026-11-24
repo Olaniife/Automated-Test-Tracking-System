@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import empty_row %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 m-0">Users</h1>
+  <a class="btn btn-primary btn-sm" href="{{ url_for('users.new_user') }}">New user</a>
+</div>
+<form method="get" class="row g-2 mb-3 filter-bar">
+  <div class="col-md-4"><input type="search" name="q" value="{{ filters.q }}" class="form-control" placeholder="Search name, username, or email" aria-label="Search"></div>
+  <div class="col-md-3">
+    <select name="role" class="form-select" aria-label="Role">
+      <option value="">All roles</option>
+      {% for role_id, name in roles %}<option value="{{ role_id }}" {% if filters.role == role_id %}selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <select name="status" class="form-select" aria-label="Account status">
+      <option value="">Active and inactive</option>
+      <option value="active" {% if filters.status == "active" %}selected{% endif %}>Active only</option>
+      <option value="inactive" {% if filters.status == "inactive" %}selected{% endif %}>Inactive only</option>
+    </select>
+  </div>
+  <div class="col-md-2 d-flex gap-2">
+    <button class="btn btn-outline-primary" type="submit">Filter</button>
+    <a class="btn btn-link" href="{{ url_for('users.list_users') }}">Clear</a>
+  </div>
+</form>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Account</th></tr></thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td><a href="{{ url_for('users.user_detail', user_id=user.user_id) }}">{{ user.full_name }}</a></td>
+          <td>{{ user.username }}</td>
+          <td>{{ user.email }}</td>
+          <td>{{ user.role.role_name }}</td>
+          <td>{% if user.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}</td>
+        </tr>
+        {% else %}
+        {{ empty_row(5, "No users match these filters.") }}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

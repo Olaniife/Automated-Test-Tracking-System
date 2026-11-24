@@ -1,7 +1,6 @@
 import re
-import uuid
-from datetime import date, datetime
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from sqlalchemy import create_engine
@@ -9,16 +8,8 @@ from sqlalchemy.engine import URL, make_url
 
 from app import create_app
 from app.extensions import db
-from app.models import (
-    Priority,
-    Project,
-    Role,
-    Status,
-    TestCase,
-    TestEnvironment,
-    TestExecution,
-    User,
-)
+from app.models import Priority, Role, Status
+from tests.helpers import SampleData, create_people, create_records, sign_in_as
 
 SCHEMA_FILE = Path(__file__).resolve().parents[1] / "database" / "draft_schema.sql"
 
@@ -58,10 +49,6 @@ def load_schema(database_uri):
         engine.dispose()
 
 
-def unique(prefix):
-    return f"{prefix}-{uuid.uuid4().hex[:8]}"
-
-
 @pytest.fixture(scope="session")
 def app():
     app = create_app("testing")
@@ -79,83 +66,53 @@ def session(app):
         db.session.remove()
 
 
-class SampleData:
-    """Creates sample records for tests. Records are added to the session but not committed."""
-
-    def __init__(self, session):
-        self.session = session
-
-    def role(self, role_name):
-        return self.session.execute(db.select(Role).filter_by(role_name=role_name)).scalar_one()
-
-    def priority(self, priority_name):
-        return self.session.execute(
-            db.select(Priority).filter_by(priority_name=priority_name)
-        ).scalar_one()
-
-    def user(self, role_name="Tester", **fields):
-        username = unique("user")
-        user = User(
-            role=self.role(role_name),
-            first_name="Sample",
-            last_name=role_name,
-            username=username,
-            email=f"{username}@example.com",
-        )
-        user.set_password("sample-password")
-        for name, value in fields.items():
-            setattr(user, name, value)
-        self.session.add(user)
-        return user
-
-    def project(self, creator, **fields):
-        project = Project(
-            project_name=unique("Project"),
-            description="Sample project for automated tests",
-            start_date=date(2026, 9, 1),
-            status=Status.lookup(Status.PROJECT, "Active"),
-            creator=creator,
-        )
-        for name, value in fields.items():
-            setattr(project, name, value)
-        self.session.add(project)
-        return project
-
-    def environment(self):
-        environment = TestEnvironment(
-            environment_name=unique("Windows 11 Chrome"),
-            operating_system="Windows 11",
-            browser="Chrome",
-            software_version="1.0.0",
-        )
-        self.session.add(environment)
-        return environment
-
-    def test_case(self, project, creator):
-        test_case = TestCase(
-            project=project,
-            case_code=unique("TC"),
-            title="Sign in with a valid account",
-            description="Open the sign-in page and enter a valid username and password.",
-            expected_result="The dashboard is shown.",
-            priority=self.priority("High"),
-            status=Status.lookup(Status.TEST_CASE, "Active"),
-            creator=creator,
-        )
-        self.session.add(test_case)
-        return test_case
-
-    def execution(self, test_case, environment, tester, when=None):
-        execution = TestExecution(
-            test_case=test_case,
-            environment=environment,
-            tester=tester,
-            execution_date=when or datetime(2026, 10, 1, 10, 0),
-        )
-        self.session.add(execution)
-        return execution
-
-
 @pytest.fixture()
 def make(session):
     return SampleData(session)
+
+
+@pytest.fixture()
+def client(app):
+    return app.test_client()
+
+
+@pytest.fixture()
+def people(app):
+    return create_people(app)
+
+
+@pytest.fixture()
+def records(app, people):
+    return create_records(app, people)
+
+
+@pytest.fixture()
+def sign_in(app, people):
+    """sign_in(role name) returns a test browser signed in with that role."""
+    clients = {}
+
+    def sign_in(role_name):
+        if role_name not in clients:
+            clients[role_name] = sign_in_as(app, people[role_name])
+        return clients[role_name]
+
+    return sign_in
+
+
+@pytest.fixture()
+def lookup_ids(app):
+    """Ids of the lookup values, for example lookup_ids.result["Failed"]."""
+    with app.app_context():
+        statuses = db.session.execute(db.select(Status)).scalars().all()
+        priorities = db.session.execute(db.select(Priority)).scalars().all()
+        roles = db.session.execute(db.select(Role)).scalars().all()
+        ids = SimpleNamespace(
+            project={s.status_name: s.status_id for s in statuses if s.category == Status.PROJECT},
+            test_case={s.status_name: s.status_id for s in statuses if s.category == Status.TEST_CASE},
+            result={s.status_name: s.status_id for s in statuses if s.category == Status.RESULT},
+            defect={s.status_name: s.status_id for s in statuses if s.category == Status.DEFECT},
+            priority={p.priority_name: p.priority_id for p in priorities},
+            role={r.role_name: r.role_id for r in roles},
+        )
+        db.session.remove()
+    return ids

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import status_badge, empty_row %}
+{% block title %}Test executions{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 m-0">Test executions</h1>
+  {% if current_user.can("record_executions") %}
+  <a class="btn btn-primary btn-sm" href="{{ url_for('executions.new_execution') }}">Record execution</a>
+  {% endif %}
+</div>
+<form method="get" class="row g-2 mb-3 filter-bar">
+  {% if filters.test_case %}<input type="hidden" name="test_case" value="{{ filters.test_case }}">{% endif %}
+  <div class="col-md-3">
+    <select name="project" class="form-select" aria-label="Project">
+      <option value="">All projects</option>
+      {% for project_id, name in projects %}<option value="{{ project_id }}" {% if filters.project == project_id %}selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select name="environment" class="form-select" aria-label="Environment">
+      <option value="">All environments</option>
+      {% for environment_id, name in environments %}<option value="{{ environment_id }}" {% if filters.environment == environment_id %}selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select name="status" class="form-select" aria-label="Result">
+      <option value="">All results</option>
+      {% for status_id, name in statuses %}<option value="{{ status_id }}" {% if filters.status == status_id %}selected{% endif %}>{{ name }}</option>{% endfor %}
+      <option value="none" {% if filters.status == "none" %}selected{% endif %}>Not recorded</option>
+    </select>
+  </div>
+  <div class="col-6 col-md-2"><input type="date" name="from" value="{{ filters['from'] }}" class="form-control" aria-label="From date"></div>
+  <div class="col-6 col-md-2"><input type="date" name="to" value="{{ filters.to }}" class="form-control" aria-label="To date"></div>
+  <div class="col-md-1 d-flex gap-2">
+    <button class="btn btn-outline-primary" type="submit">Filter</button>
+  </div>
+</form>
+<p class="small"><a href="{{ url_for('executions.list_executions') }}">Clear filters</a></p>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>#</th><th>Date</th><th>Test case</th><th>Environment</th><th>Tester</th><th>Result</th></tr></thead>
+      <tbody>
+        {% for execution in executions %}
+        <tr>
+          <td><a href="{{ url_for('executions.execution_detail', execution_id=execution.execution_id) }}">{{ execution.execution_id }}</a></td>
+          <td>{{ execution.execution_date|datetime }}</td>
+          <td>{{ execution.test_case.project.project_name }} / {{ execution.test_case.case_code }}: {{ execution.test_case.title }}</td>
+          <td>{{ execution.environment.environment_name }}</td>
+          <td>{{ execution.tester.full_name }}</td>
+          <td>{% if execution.result %}{{ status_badge(execution.result.status.status_name) }}{% else %}<span class="text-muted">Not recorded</span>{% endif %}</td>
+        </tr>
+        {% else %}
+        {{ empty_row(6, "No executions match these filters.") }}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

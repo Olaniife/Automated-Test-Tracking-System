@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import render_form, post_button, empty_row %}
+{% block title %}Team: {{ project.project_name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{{ url_for('projects.list_projects') }}">Projects</a></li><li class="breadcrumb-item"><a href="{{ url_for('projects.project_detail', project_id=project.project_id) }}">{{ project.project_name }}</a></li><li class="breadcrumb-item active">Team members</li></ol></nav>
+<h1 class="h3 mb-3">Team members</h1>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead><tr><th>Name</th><th>Role</th><th>Responsibility</th><th></th></tr></thead>
+          <tbody>
+            {% for assignment in project.assignments %}
+            <tr>
+              <td>{{ assignment.user.full_name }}</td>
+              <td>{{ assignment.user.role.role_name }}</td>
+              <td>{{ assignment.responsibility or "" }}</td>
+              <td class="text-end">{{ post_button(url_for('projects.remove_member', project_id=project.project_id, user_id=assignment.user_id), "Remove", "outline-danger", "Remove this person from the project?") }}</td>
+            </tr>
+            {% else %}
+            {{ empty_row(4, "No team members yet.") }}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header">Add a team member</div>
+      <div class="card-body">
+        {% if form.user_id.choices %}
+          {{ render_form(form, submit_label="Add", cancel_url=url_for('projects.project_detail', project_id=project.project_id)) }}
+        {% else %}
+          <p class="text-muted mb-0">Every active user is already on this project.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

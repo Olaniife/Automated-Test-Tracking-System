@@ -18,6 +18,7 @@ def test_db_check_command(app):
     assert "(11 tables)" in result.output
 
 
-def test_home_page_responds(app):
+def test_home_page_sends_signed_out_visitors_to_sign_in(app):
     response = app.test_client().get("/")
-    assert response.status_code == 200
+    assert response.status_code == 302
+    assert "/login" in response.headers["Location"]
