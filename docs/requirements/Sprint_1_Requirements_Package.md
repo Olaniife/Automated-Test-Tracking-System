@@ -16,7 +16,7 @@
 | Backend setup plan and initial structure | Kendrick Kwiwongbaye | Syed Aziz | In Review | [Backend Setup Plan](Sprint_1_Backend_Setup_Plan.md) |
 | GUI requirements and screen list | Zulaykha Malik | Luma Fisher | In Review | [GUI Requirements and Required Application Screens](zlum%20GUI%20Requirements%20and%20Required%20Application%20Screens.docx) |
 | User roles, permissions, and user stories | Luma Fisher | Ahmed Adekoya | Approved – September 20, 2026 | [System Requirements](Automated%20Test%20Tracking%20System.docx), [User Requirements](Sprint%201_User%20requirements.xlsx), [Combined Use-Case Diagram](Diagram_1.pptx), [Role Diagrams](Diagram_2.pptx) |
-| Acceptance criteria, test scenarios, and sample-data requirements | Abhishek Adile | Syed Aziz | Pending | Link will be added |
+| Acceptance criteria, test scenarios, and sample-data requirements | Abhishek Adile | Syed Aziz | In Review | [Acceptance Criteria, Test Scenarios and Sample Data](Sprint_1_Acceptance_Criteria_Test_Scenarios_and_Sample_Data.md) |
 
 ## Completion Standard
 
