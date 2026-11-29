@@ -1,0 +1,62 @@
+# Local development and testing: MySQL 8 + the Flask app, both in Docker.
+#   docker compose up -d db app     start MySQL and the web app (http://localhost:5000)
+#   docker compose run --rm tests   run the pytest suite against MySQL
+services:
+  db:
+    image: mysql:8.0
+    command: ["--log-bin-trust-function-creators=1"]  # allows the proposed trigger/function script
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root-password}
+      MYSQL_DATABASE: ${DB_NAME:-automated_test_tracking}
+      MYSQL_USER: ${DB_USER:-att_app}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-att-local-password}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/draft_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./docker/mysql-init/grants.sql:/docker-entrypoint-initdb.d/02_grants.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  app: &app
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: &app_env
+      APP_CONFIG: development
+      SECRET_KEY: ${SECRET_KEY:-local-development-secret-key}
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: ${DB_NAME:-automated_test_tracking}
+      TEST_DB_NAME: automated_test_tracking_test
+      DB_USER: ${DB_USER:-att_app}
+      DB_PASSWORD: ${DB_PASSWORD:-att-local-password}
+    ports:
+      - "5000:5000"
+
+  tests:
+    <<: *app
+    ports: []
+    profiles: ["tests"]
+    command: ["pytest", "-v"]
+
+  e2e:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.e2e
+    depends_on:
+      - app
+    environment:
+      BASE_URL: http://app:5000
+      OUT_DIR: /out
+    volumes:
+      - ./docs/testing/screenshots:/out
+    profiles: ["e2e"]
+
+volumes:
+  mysql_data:
