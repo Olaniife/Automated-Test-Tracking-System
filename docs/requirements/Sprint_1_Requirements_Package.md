@@ -12,7 +12,7 @@
 | Deliverable | Owner | Reviewer | Status | File or Link |
 |---|---|---|---|---|
 | GitHub repository, sprint board, and prioritized backlog | Ahmed Adekoya | Luma Fisher | In Review | [View repository](https://github.com/Olaniife/Automated-Test-Tracking-System) |
-| Technical requirements and automation workflow | Syed Aziz | Kendrick Kwiwongbaye | Pending | Link will be added |
+| Technical requirements and automation workflow | Syed Aziz | Kendrick Kwiwongbaye | In Review | [Technical Requirements and Automation Workflow](Sprint_1_Technical_Requirements_and_Automation_Workflow.md) |
 | Backend setup plan and initial structure | Kendrick Kwiwongbaye | Syed Aziz | In Review | [Backend Setup Plan](Sprint_1_Backend_Setup_Plan.md) |
 | GUI requirements and screen list | Zulaykha Malik | Luma Fisher | In Review | [GUI Requirements and Required Application Screens](zlum%20GUI%20Requirements%20and%20Required%20Application%20Screens.docx) |
 | User roles, permissions, and user stories | Luma Fisher | Ahmed Adekoya | Approved – September 20, 2026 | [System Requirements](Automated%20Test%20Tracking%20System.docx), [User Requirements](Sprint%201_User%20requirements.xlsx), [Combined Use-Case Diagram](Diagram_1.pptx), [Role Diagrams](Diagram_2.pptx) |
