@@ -232,3 +232,146 @@ INSERT INTO statuses (category, status_name) VALUES
     ('DEFECT', 'Resolved'),
     ('DEFECT', 'Closed'),
     ('DEFECT', 'Reopened');
+
+-- ---------------------------------------------------------------
+-- Sprint 3 and Sprint 5 indexes and database operations
+-- ---------------------------------------------------------------
+
+CREATE INDEX idx_projects_status ON projects (status_id);
+CREATE INDEX idx_projects_created_by ON projects (created_by);
+CREATE INDEX idx_project_assignments_user ON project_assignments (user_id);
+CREATE INDEX idx_test_cases_project ON test_cases (project_id);
+CREATE INDEX idx_test_cases_priority ON test_cases (priority_id);
+CREATE INDEX idx_test_cases_status ON test_cases (status_id);
+CREATE INDEX idx_test_cases_created_by ON test_cases (created_by);
+CREATE INDEX idx_test_executions_test_case ON test_executions (test_case_id);
+CREATE INDEX idx_test_executions_environment ON test_executions (environment_id);
+CREATE INDEX idx_test_executions_executed_by ON test_executions (executed_by);
+CREATE INDEX idx_test_executions_date ON test_executions (execution_date);
+CREATE INDEX idx_test_results_status ON test_results (status_id);
+CREATE INDEX idx_defects_execution ON defects (execution_id);
+CREATE INDEX idx_defects_priority ON defects (priority_id);
+CREATE INDEX idx_defects_status ON defects (status_id);
+CREATE INDEX idx_defects_reported_by ON defects (reported_by);
+CREATE INDEX idx_defects_assigned_to ON defects (assigned_to);
+
+CREATE PROCEDURE sp_get_project_summary(IN p_project_id INT)
+READS SQL DATA
+SQL SECURITY INVOKER
+SELECT
+    p.project_id,
+    p.project_name,
+    s.status_name AS project_status,
+    COUNT(DISTINCT tc.test_case_id) AS test_case_count,
+    COUNT(DISTINCT te.execution_id) AS execution_count,
+    SUM(CASE WHEN rs.status_name = 'Passed' THEN 1 ELSE 0 END) AS passed_count,
+    SUM(CASE WHEN rs.status_name = 'Failed' THEN 1 ELSE 0 END) AS failed_count,
+    SUM(CASE WHEN rs.status_name = 'Blocked' THEN 1 ELSE 0 END) AS blocked_count,
+    SUM(CASE WHEN rs.status_name = 'Skipped' THEN 1 ELSE 0 END) AS skipped_count
+FROM projects p
+JOIN statuses s ON s.status_id = p.status_id
+LEFT JOIN test_cases tc ON tc.project_id = p.project_id
+LEFT JOIN test_executions te ON te.test_case_id = tc.test_case_id
+LEFT JOIN test_results tr ON tr.execution_id = te.execution_id
+LEFT JOIN statuses rs ON rs.status_id = tr.status_id
+WHERE p.project_id = p_project_id
+GROUP BY p.project_id, p.project_name, s.status_name;
+
+CREATE PROCEDURE sp_get_failed_executions(IN p_project_id INT)
+READS SQL DATA
+SQL SECURITY INVOKER
+SELECT
+    te.execution_id,
+    tc.case_code,
+    tc.title AS test_case,
+    env.environment_name,
+    te.execution_date,
+    tr.actual_result,
+    CONCAT(u.first_name, ' ', u.last_name) AS executed_by
+FROM projects p
+JOIN test_cases tc ON tc.project_id = p.project_id
+JOIN test_executions te ON te.test_case_id = tc.test_case_id
+JOIN test_results tr ON tr.execution_id = te.execution_id
+JOIN statuses rs ON rs.status_id = tr.status_id
+JOIN test_environments env ON env.environment_id = te.environment_id
+JOIN users u ON u.user_id = te.executed_by
+WHERE p.project_id = p_project_id
+  AND rs.status_name = 'Failed'
+ORDER BY te.execution_date DESC, te.execution_id DESC;
+
+CREATE PROCEDURE sp_get_unresolved_defects(IN p_project_id INT)
+READS SQL DATA
+SQL SECURITY INVOKER
+SELECT
+    d.defect_id,
+    d.title,
+    d.severity,
+    pr.priority_name,
+    ds.status_name AS defect_status,
+    d.reported_date,
+    d.assigned_date,
+    CONCAT(reporter.first_name, ' ', reporter.last_name) AS reported_by,
+    CONCAT(assignee.first_name, ' ', assignee.last_name) AS assigned_to
+FROM defects d
+JOIN priorities pr ON pr.priority_id = d.priority_id
+JOIN statuses ds ON ds.status_id = d.status_id
+JOIN test_executions te ON te.execution_id = d.execution_id
+JOIN test_cases tc ON tc.test_case_id = te.test_case_id
+JOIN users reporter ON reporter.user_id = d.reported_by
+LEFT JOIN users assignee ON assignee.user_id = d.assigned_to
+WHERE tc.project_id = p_project_id
+  AND ds.status_name NOT IN ('Resolved', 'Closed')
+ORDER BY FIELD(d.severity, 'Critical', 'Major', 'Minor', 'Trivial'),
+         pr.sort_order DESC,
+         d.reported_date;
+
+CREATE PROCEDURE sp_deactivate_environment(IN p_environment_id INT)
+MODIFIES SQL DATA
+SQL SECURITY INVOKER
+UPDATE test_environments
+SET is_active = FALSE
+WHERE environment_id = p_environment_id;
+
+CREATE VIEW vw_project_execution_summary AS
+SELECT
+    p.project_id,
+    p.project_name,
+    ps.status_name AS project_status,
+    COUNT(DISTINCT tc.test_case_id) AS test_case_count,
+    COUNT(DISTINCT te.execution_id) AS execution_count,
+    SUM(CASE WHEN rs.status_name = 'Passed' THEN 1 ELSE 0 END) AS passed_count,
+    SUM(CASE WHEN rs.status_name = 'Failed' THEN 1 ELSE 0 END) AS failed_count,
+    SUM(CASE WHEN rs.status_name = 'Blocked' THEN 1 ELSE 0 END) AS blocked_count,
+    SUM(CASE WHEN rs.status_name = 'Skipped' THEN 1 ELSE 0 END) AS skipped_count
+FROM projects p
+JOIN statuses ps ON ps.status_id = p.status_id
+LEFT JOIN test_cases tc ON tc.project_id = p.project_id
+LEFT JOIN test_executions te ON te.test_case_id = tc.test_case_id
+LEFT JOIN test_results tr ON tr.execution_id = te.execution_id
+LEFT JOIN statuses rs ON rs.status_id = tr.status_id
+GROUP BY p.project_id, p.project_name, ps.status_name;
+
+CREATE VIEW vw_failed_executions AS
+SELECT
+    te.execution_id,
+    tc.project_id,
+    tc.test_case_id,
+    tc.case_code,
+    tc.title AS test_case_title,
+    te.environment_id,
+    env.environment_name,
+    te.executed_by,
+    te.execution_date,
+    tr.actual_result,
+    tr.notes,
+    COUNT(d.defect_id) AS defect_count
+FROM test_executions te
+JOIN test_cases tc ON tc.test_case_id = te.test_case_id
+JOIN test_environments env ON env.environment_id = te.environment_id
+JOIN test_results tr ON tr.execution_id = te.execution_id
+JOIN statuses rs ON rs.status_id = tr.status_id
+LEFT JOIN defects d ON d.execution_id = te.execution_id
+WHERE rs.status_name = 'Failed'
+GROUP BY te.execution_id, tc.project_id, tc.test_case_id, tc.case_code,
+         tc.title, te.environment_id, env.environment_name, te.executed_by,
+         te.execution_date, tr.actual_result, tr.notes;

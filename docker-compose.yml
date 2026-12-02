@@ -15,7 +15,8 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
       - ./database/draft_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
-      - ./docker/mysql-init/grants.sql:/docker-entrypoint-initdb.d/02_grants.sql:ro
+      - ./database/proposed_integrity_fixes.sql:/docker-entrypoint-initdb.d/02_integrity.sql:ro
+      - ./docker/mysql-init/grants.sql:/docker-entrypoint-initdb.d/03_grants.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 5s
