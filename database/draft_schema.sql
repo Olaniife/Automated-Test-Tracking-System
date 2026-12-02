@@ -1,6 +1,6 @@
--- Automated Test Tracking System: draft MySQL schema
+-- Automated Test Tracking System: approved Sprint 3 MySQL schema
 -- Source: Sprint 2 Flask Architecture and Database-Connection Plan, Section 8.3.
--- Draft for reference by the database design (issue #9). Not the approved schema.
+-- Submitted for Sprint 3 database implementation review (issue #16).
 -- Requires MySQL 8.0.16 or newer (CHECK constraints are enforced from 8.0.16).
 
 CREATE DATABASE IF NOT EXISTS automated_test_tracking
@@ -232,3 +232,76 @@ INSERT INTO statuses (category, status_name) VALUES
     ('DEFECT', 'Resolved'),
     ('DEFECT', 'Closed'),
     ('DEFECT', 'Reopened');
+
+-- ---------------------------------------------------------------
+-- Sprint 3 and Sprint 5 indexes and database operations
+-- ---------------------------------------------------------------
+
+CREATE INDEX idx_projects_status ON projects (status_id);
+CREATE INDEX idx_projects_created_by ON projects (created_by);
+CREATE INDEX idx_project_assignments_user ON project_assignments (user_id);
+CREATE INDEX idx_test_cases_project ON test_cases (project_id);
+CREATE INDEX idx_test_cases_priority ON test_cases (priority_id);
+CREATE INDEX idx_test_cases_status ON test_cases (status_id);
+CREATE INDEX idx_test_cases_created_by ON test_cases (created_by);
+CREATE INDEX idx_test_executions_test_case ON test_executions (test_case_id);
+CREATE INDEX idx_test_executions_environment ON test_executions (environment_id);
+CREATE INDEX idx_test_executions_executed_by ON test_executions (executed_by);
+CREATE INDEX idx_test_executions_date ON test_executions (execution_date);
+CREATE INDEX idx_test_results_status ON test_results (status_id);
+CREATE INDEX idx_defects_execution ON defects (execution_id);
+CREATE INDEX idx_defects_priority ON defects (priority_id);
+CREATE INDEX idx_defects_status ON defects (status_id);
+CREATE INDEX idx_defects_reported_by ON defects (reported_by);
+CREATE INDEX idx_defects_assigned_to ON defects (assigned_to);
+
+CREATE PROCEDURE sp_get_project_summary(IN p_project_id INT)
+READS SQL DATA
+SQL SECURITY INVOKER
+SELECT
+    p.project_id,
+    p.project_name,
+    s.status_name AS project_status,
+    COUNT(DISTINCT tc.test_case_id) AS test_case_count,
+    COUNT(DISTINCT te.execution_id) AS execution_count,
+    SUM(CASE WHEN rs.status_name = 'Passed' THEN 1 ELSE 0 END) AS passed_count,
+    SUM(CASE WHEN rs.status_name = 'Failed' THEN 1 ELSE 0 END) AS failed_count,
+    SUM(CASE WHEN rs.status_name = 'Blocked' THEN 1 ELSE 0 END) AS blocked_count,
+    SUM(CASE WHEN rs.status_name = 'Skipped' THEN 1 ELSE 0 END) AS skipped_count
+FROM projects p
+JOIN statuses s ON s.status_id = p.status_id
+LEFT JOIN test_cases tc ON tc.project_id = p.project_id
+LEFT JOIN test_executions te ON te.test_case_id = tc.test_case_id
+LEFT JOIN test_results tr ON tr.execution_id = te.execution_id
+LEFT JOIN statuses rs ON rs.status_id = tr.status_id
+WHERE p.project_id = p_project_id
+GROUP BY p.project_id, p.project_name, s.status_name;
+
+CREATE PROCEDURE sp_get_failed_executions(IN p_project_id INT)
+READS SQL DATA
+SQL SECURITY INVOKER
+SELECT
+    te.execution_id,
+    tc.case_code,
+    tc.title AS test_case,
+    env.environment_name,
+    te.execution_date,
+    tr.actual_result,
+    CONCAT(u.first_name, ' ', u.last_name) AS executed_by
+FROM projects p
+JOIN test_cases tc ON tc.project_id = p.project_id
+JOIN test_executions te ON te.test_case_id = tc.test_case_id
+JOIN test_results tr ON tr.execution_id = te.execution_id
+JOIN statuses rs ON rs.status_id = tr.status_id
+JOIN test_environments env ON env.environment_id = te.environment_id
+JOIN users u ON u.user_id = te.executed_by
+WHERE p.project_id = p_project_id
+  AND rs.status_name = 'Failed'
+ORDER BY te.execution_date DESC, te.execution_id DESC;
+
+CREATE PROCEDURE sp_deactivate_environment(IN p_environment_id INT)
+MODIFIES SQL DATA
+SQL SECURITY INVOKER
+UPDATE test_environments
+SET is_active = FALSE
+WHERE environment_id = p_environment_id;

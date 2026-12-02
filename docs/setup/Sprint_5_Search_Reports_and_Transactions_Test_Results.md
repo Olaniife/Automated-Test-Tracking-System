@@ -9,6 +9,7 @@
 **Owner:** Kendrick Kwiwongbaye  
 **Reviewer:** Syed Aziz  
 **Status:** Submitted for review  
+**Related database operations:** [Sprint 5 Advanced Database Operations](Sprint_5_Advanced_Database_Operations.md) - GitHub issue #28
 **Builds on:** [Sprint 4 Backend: Authentication, Routes, Validation, and CRUD](Sprint_4_Backend_Application_Logic_and_Test_Results.md) and [Sprint 3 Report Requirements and Implementation Progress](../reports/Sprint_3_Report_Requirements_and_Progress.md)
 
 ## 1. Summary

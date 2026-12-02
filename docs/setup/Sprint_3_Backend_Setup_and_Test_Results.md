@@ -5,9 +5,9 @@
 **Project:** Automated Test Tracking System  
 **Course:** CSCI 695 – Advanced Database Systems  
 **Sprint:** Sprint 3 – Database Implementation  
-**GitHub Issue:** #17 – Build Flask models and establish the MySQL database connection  
-**Owner:** Kendrick Kwiwongbaye  
-**Reviewer:** Syed Aziz  
+**GitHub Issues:** #16 – Implement MySQL database, #17 – Build Flask models and establish the MySQL database connection
+**Owners:** Syed Aziz (issue #16), Kendrick Kwiwongbaye (issue #17)
+**Reviewers:** Abhishek Adile (issue #16), Syed Aziz (issue #17)
 **Status:** Submitted for review  
 **Builds on:** [Sprint 2 Flask Architecture and Database-Connection Plan](../design/Sprint_2_Flask_Architecture_and_Connection_Plan.md)
 
@@ -17,7 +17,7 @@
 - Flask models exist for all 11 tables, with their relationships.
 - The application connects to MySQL through the dedicated `att_app` account. Credentials are read from a private `.env` file that is never committed.
 - 35 automated tests passed on MySQL 8.0.46. They cover the connection, the models matching the database tables, reading and writing sample data, and the database rules.
-- The models follow the draft schema in `database/draft_schema.sql`, because the approved schema from issues #9 and #16 is not in the repository yet. When it is added, the tests in `tests/test_models_match_schema.py` will show any differences between the models and the approved tables (Section 8).
+- The models follow `database/draft_schema.sql`, now carrying the submitted Sprint 3 implementation for issues #9 and #16. The tests in `tests/test_models_match_schema.py` report any differences between the models and the database tables (Section 8).
 
 ## 2. What Was Added
 
@@ -34,7 +34,7 @@
 | `app/routes/` | Registers route groups. A placeholder home page confirms the application is running; the real routes are added in Sprint 4 (issue #21). |
 | `app/utils/cli.py` | `flask db-check` (tests the MySQL connection) and `flask create-admin` (creates the first Administrator). |
 | `app/utils/errors.py` | Plain-text error responses until the error page templates are added in Sprint 4. |
-| `database/draft_schema.sql` | The draft MySQL schema from Section 11 of the Sprint 2 plan. Used for local setup and testing until the approved schema is available. |
+| `database/draft_schema.sql` | The submitted MySQL schema for Sprint 3, including 11 tables, keys, constraints, indexes, lookup data, and stored procedures. |
 | `tests/` | 35 automated tests (Section 6). |
 
 The `forms/`, `services/`, `templates/`, and `static/` folders from the Sprint 2 plan will be added in Sprints 4 and 5, when they have content.
@@ -67,7 +67,7 @@ These steps set up the backend on a team member's computer. Commands are shown f
    pip install -r requirements.txt
    ```
 
-4. **Create the database.** In MySQL Workbench, connect to your local server, open `database/draft_schema.sql`, and run the whole script (the lightning-bolt button). It creates the `automated_test_tracking` database, its 11 tables, and the lookup values. When the approved schema from the database team is available, run that script instead.
+4. **Create the database.** In MySQL Workbench, connect to your local server, open `database/draft_schema.sql`, and run the whole script (the lightning-bolt button). It creates the `automated_test_tracking` database, its 11 tables, lookup values, indexes, constraints, and submitted stored procedures.
 
 5. **Create the application's MySQL account.** In a Workbench SQL tab, run the following, using your own password:
 
@@ -260,12 +260,12 @@ tests/test_read_write.py::test_sign_in_loader_finds_the_user PASSED
 
 ## 7. Findings
 
-1. **The draft schema runs on MySQL 8.** The script from Section 11 of the Sprint 2 plan loaded on MySQL 8.0.46 without errors, and all of its keys and rules behaved as designed.
+1. **The Sprint 3 schema runs on MySQL 8.** The submitted script loaded on MySQL 8.0.46 without errors, and its keys, rules, indexes, and stored procedures behave as designed.
 2. **Two kinds of database errors.** When a save breaks a `CHECK` rule (for example, an invalid severity), MySQL returns error 3819, which arrives in Flask as an `OperationalError`. Duplicate values, missing references, and blocked deletes arrive as an `IntegrityError`. The save logic in Sprint 4 must handle both, so that users see a clear message instead of an error page.
 3. **SQLAlchemy 2.1 detail.** `URL.set(database=None)` keeps the existing database name instead of removing it. The test setup builds the server address explicitly instead. This matters to anyone writing scripts that connect to MySQL without choosing a database.
 
 ## 8. Dependencies
 
-- **Approved schema (issues #9 and #16, Syed Aziz):** when the approved `database/schema.sql` is added, change `SCHEMA_FILE` in `tests/conftest.py` to point to it and run the tests. Any differences between the models and the approved tables will appear as failures in `tests/test_models_match_schema.py`, naming the table and column to update.
+- **Schema approval (issues #9 and #16, Syed Aziz / Abhishek Adile):** reviewer approval must be recorded on GitHub before the implementation is marked Complete.
 - **Sample data (issue #20, Abhishek Adile):** user passwords in sample data must be Werkzeug hashes. They can be created with `User.set_password()` or the `create-admin` command.
 - **Templates (issue #18, Zulaykha Malik) and routes (issue #21):** build on this foundation in Sprint 4.
