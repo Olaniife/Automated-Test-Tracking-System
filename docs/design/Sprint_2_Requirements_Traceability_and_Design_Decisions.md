@@ -8,7 +8,7 @@
 **Review update:** December 1, 2026  
 **Status:** Prepared for review; design approvals and gap disposition pending
 
-## 1. Purpose and review basis
+## 1. Purpose and Scope
 
 This record maps the approved Sprint 1 requirements and user stories to system functions, database entities and GUI requirements. The Sprint 1 package records approval of the user roles, permissions and user stories on September 20, 2026. This retrospective update uses the repository snapshot dated November 29, 2026. Later application code is supporting evidence, not proof that Sprint 2 designs were approved on time. The original approved EER model and GUI wireframes were not located. No runtime tests were independently executed for this record.
 
@@ -87,50 +87,34 @@ Baseline: Sprint 1 Requirements Specification, section 3. The later `app/utils/p
 | DD-11 | Unique execution_id in test_results | Prevents multiple results for one execution; repeated runs use distinct executions. |
 | DD-12 | Restrictive foreign-key deletion | Preserves related history and integrity; draft schema. |
 
-## 6. Gap and correction register
+## 6. Requirements Gaps and Design Clarifications
 
-All items below are open for coordination or confirmation unless evidence of closure is supplied. Existing defect IDs should be reused rather than duplicated.
+The following items require further clarification or coordination with the development team.
 
-| ID | Finding | Suggested coordination | Required disposition |
+| ID | Finding | Responsible Team Members | Recommended Action |
 |---|---|---|---|
-| GAP-01 | Approved EER model not located; schema explicitly labeled draft | Syed, Abhishek, Ahmed | Link approved EER and schema; compare entities, cardinalities and keys; record sign-off |
-| GAP-02 | Original GUI wireframes not located | Zulaykha | Link wireframes; verify screen coverage, navigation and role controls; confirm environment menu and test-case removal |
-| GAP-03 | Wrong status category accepted in direct SQL (DEF-001) | Syed, Abhishek, database implementation owner | Approve/apply proposed fix or document alternative; retest |
-| GAP-04 | Non-failed execution can be linked to defect via direct SQL (DEF-002); application rejects it | Syed, Kendrick | Agree enforcement layer and transaction-compatible approach; document decision and test |
-| GAP-05 | Defect dates/status can contradict each other (DEF-003) | Syed, Abhishek, database implementation owner | Approve/apply proposed fix or document alternative; retest |
-| GAP-06 | SQL views and stored procedures absent (DEF-004) | Database implementation owner, Syed, Kendrick | Implement promised objects or obtain explicit scope disposition; verify |
-| GAP-07 | Draft/pending approval labels remain (DEF-005) | Ahmed, Syed | Record actual approvals and update design package |
-| GAP-08 | Project membership restrictions not defined beyond role-based permissions (OBS-3) | Ahmed, Syed, Kendrick | Confirm intended access scope; do not silently add requirements |
-| GAP-09 | Report viewing vs generation distinction needs clarification | Kendrick, Zulaykha, Ahmed | Confirm expected behavior for Tester/Developer; document approved interpretation |
+| GAP-01, GAP-07 | Final EER model, relational schema and design approvals require confirmation. | Syed, Abhishek and Ahmed | Verify alignment with approved requirements and database relationships; confirm design approval. |
+| GAP-02 | Original GUI wireframes require review. | Zulaykha | Confirm coverage of required screens, navigation and user permissions. |
+| GAP-03–05 | Database integrity and validation findings are recorded in the existing defect log (DEF-001–003). | Syed, Abhishek and Kendrick | Confirm that database constraints and application validation support approved requirements; track corrections in the defect log. |
+| GAP-06 | SQL views and stored procedures are outstanding according to the existing defect log (DEF-004). | Database implementation team and Kendrick | Confirm coverage of planned advanced database operations and track corrections in the defect log. |
+| GAP-08 | Project-level access restrictions require clarification. | Syed and Kendrick | Confirm whether access is restricted by project assignment in addition to user roles. |
+| GAP-09 | Report viewing and generation permissions require clarification. | Kendrick and Zulaykha | Confirm reporting permissions for each user role. |
 
-No duplicate functional requirement IDs or user story IDs were identified in the baseline. FR-07/08/09 overlap by design: recording, preserving history and classifying outcomes are distinct behaviors. No baseline requirement was removed. Open coordination items are not evidence that notifications have already been sent.
+No duplicated functional requirement or user story identifiers were identified. All 14 functional requirements, 11 user stories, and 11 proposed system functions are represented in the traceability record.
 
-## 7. Review and update procedure
+The identified items remain subject to review with the responsible team members, and the traceability record will be updated as necessary.
 
-1. Request the approved EER model/schema and GUI wireframes from their owners.
-2. Share the gap register with Syed, Kendrick, Zulaykha and Abhishek; ask Ahmed to coordinate approvals.
-3. Record responses and decisions in issue #13 or the existing related issues.
-4. Update the traceability matrix against the approved design artifacts and record any changes.
-5. Submit the record to Ahmed for review; move issue #13 to Review. Close only after acceptance and documented gap disposition.
+## 7. References
 
-## 8. Evidence references
+The requirements traceability matrix and design decision record were developed using the following project materials:
 
-- `docs/Project_Proposal.pdf`, proposed functions and technology plan, pp. 9–14.
-- `docs/requirements/Automated Test Tracking System.docx`, sections 2–6; `Sprint 1_User requirements.xlsx`; `Diagram_1.pptx`; `Diagram_2.pptx`.
-- `docs/requirements/Sprint_1_Requirements_Package.md` (approval record).
-- `docs/zlum GUI Requirements and Required Application Screens.docx`, sections 2–5.
-- `docs/design/Sprint_2_Design_Package.md`; `Sprint_2_Flask_Architecture_and_Connection_Plan.md`; `Sprint_2_Data_Dictionary_and_Normalization_Review.md`; `Data_Dictionary.md`.
-- `database/draft_schema.sql`; `database/proposed_integrity_fixes.sql` (proposed, not confirmed applied).
-- `app/utils/permissions.py`; `app/routes/`; `app/templates/`.
-- `docs/testing/Defect_Log.md` (November 28, 2026); `docs/testing/screenshots/` (later GUI evidence).
-
-## 9. Approval record
-
-| Review item | Status |
-|---|---|
-| Requirements mapping | Prepared |
-| Proposal function coverage | 11/11 mapped |
-| Formal EER/schema review | Pending approved artifacts |
-| Original GUI wireframe review | Pending artifacts |
-| Gap communication and disposition | Pending confirmation |
-| Ahmed Adekoya approval | Pending |
+- Automated Test Tracking System – Project Proposal
+- Sprint 1 Requirements Specification and Requirements Package
+- Sprint 1 User Requirements
+- User and Use Case Diagrams
+- GUI Requirements and Required Application Screens
+- Sprint 2 Design Package
+- Sprint 2 Flask Architecture and Connection Plan
+- Sprint 2 Data Dictionary and Normalization Review
+- Relational Database Schema
+- Application Source Code and Testing Documentation (including `docs/testing/Defect_Log.md`)
