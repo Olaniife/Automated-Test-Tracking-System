@@ -11,7 +11,7 @@ Severity: **Critical** data loss, security hole or unusable system; **Major** a 
 | DEF-001 | The database accepts a status of the wrong kind (for example a Failed status on a project) | Major | Syed Aziz (schema, issue #9) with Faheel (issue #16) | Open: fix proposed and verified, not yet applied |
 | DEF-002 | The database accepts a defect linked to an execution that did not fail | Minor | Syed Aziz (schema) and Kendrick Kwiwongbaye (application) | Open: decision needed (application rule or database rule) |
 | DEF-003 | Defect dates and status can contradict each other | Minor | Syed Aziz (schema) with Faheel | Open: fix proposed and verified, not yet applied |
-| DEF-004 | No views or stored procedures exist, although the proposal lists them (Sprint 3 deliverables and advanced operations) | Major | Faheel (issues #16 and #28) | Open: work item #28 is still open |
+| DEF-004 | No views or stored procedures exist, although the proposal lists them (Sprint 3 deliverables and advanced operations) | Major | Faheel (issues #16 and #28) | Partially resolved: basic stored procedures were added for issue #16; advanced operations remain assigned to issue #28 |
 | DEF-005 | Project documents and the schema file still say Draft or Pending | Minor | Ahmed Adekoya (issues #10 and #15) and Syed Aziz (issue #9) | Open |
 
 No **Critical** defect was found. No defect was found in the Sprint 4 functions or the search, report and transaction features: all 141 functional and 60 system tests of those features passed. The defects are in the **database design** and in **project documents**.
