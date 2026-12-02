@@ -234,7 +234,7 @@ INSERT INTO statuses (category, status_name) VALUES
     ('DEFECT', 'Reopened');
 
 -- ---------------------------------------------------------------
--- Sprint 3 indexes and stored procedures
+-- Sprint 3 and Sprint 5 indexes and database operations
 -- ---------------------------------------------------------------
 
 CREATE INDEX idx_projects_status ON projects (status_id);
