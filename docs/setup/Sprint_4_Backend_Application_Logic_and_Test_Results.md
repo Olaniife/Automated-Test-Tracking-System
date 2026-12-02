@@ -9,6 +9,7 @@
 **Owner:** Kendrick Kwiwongbaye  
 **Reviewer:** Syed Aziz  
 **Status:** Submitted for review  
+**Related database support:** [Sprint 4 Database and Automation Workflow Implementation](Sprint_4_Database_Automation_Workflow_Implementation.md) — GitHub issue #23
 **Builds on:** [Sprint 2 Flask Architecture and Database-Connection Plan](../design/Sprint_2_Flask_Architecture_and_Connection_Plan.md) and [Sprint 3 Backend Foundation: Setup and Test Results](Sprint_3_Backend_Setup_and_Test_Results.md)
 
 ## 1. Summary
