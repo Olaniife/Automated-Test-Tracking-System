@@ -32,8 +32,8 @@ The table records what the board showed on December 6. The running app already s
 ## Open Items
 
 - #21 and #25 were in Review at the December 6 board snapshot.
-- #22 was in Ready / To Do. The running app shows a dashboard, tables, and navigation. Confirm which deliverables the card owner has submitted for review.
-- #26 was in Ready / To Do, but the Sprint 4 QA report records 141 passing functional tests and lists Kendrick’s approval as pending. Confirm the current review status before updating the card.
+- [#22](../../issues/22) remains open. The QA screenshots show the dashboard, forms, tables, and navigation. Zulaykha’s submission and Abhishek’s approval are pending.
+- [#26](../../issues/26) was closed after Kendrick approved the testing deliverables. PR #33 merged the evidence, and the QA report recorded 141 tests passed and 0 failed.
 
 ## Supporting Evidence
 
