@@ -14,3 +14,18 @@ This document defines the proposed purpose, required fields, and filters for eac
 | Test Execution History | Show past runs of a test case, including runs with no recorded result yet. | Execution ID, project, case code, test case title, execution date, environment, tester, result status if recorded, actual result if recorded | Project, test case, environment, tester, result status, date range |
 | Test Results by Environment | Compare recorded outcomes across testing environments. | Environment, total recorded results, counts of Passed, Failed, Blocked, and Skipped | Project, environment, execution date range |
 | Overall Project Testing Status | Summarize test coverage, results, and outstanding defects for each project. | Project, total test cases, distinct test cases executed, total executions, result counts by status, unresolved defect count | Project, execution date range. Unresolved defect count reflects current status. |
+
+## Sprint 3 Implementation Progress
+
+Board snapshot — December 6, 2026
+
+| Issue | Assignment | Board status |
+|---|---|---|
+| #15 | Define required database reports and track Sprint 3 implementation progress | In Progress |
+| #16 | Implement MySQL tables, constraints, indexes, queries, and stored procedures | Completed |
+| #17 | Build Flask models and establish the MySQL database connection | Review |
+| #18 | Create initial HTML, CSS, and Bootstrap templates and forms | Ready / To Do |
+| #19 | Document database tables, relationships, constraints, and supported operations | Review |
+| #20 | Populate database tables with sample data and test CRUD operations | Completed |
+
+Report fields and filters still need confirmation from Syed Aziz and Kendrick Kwiwongbaye. The board shows #17 and #19 awaiting review and #18 still in Ready / To Do.
