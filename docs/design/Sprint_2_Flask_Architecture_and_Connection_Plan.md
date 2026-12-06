@@ -29,7 +29,7 @@ It defines:
 
 **Sources:** Project Proposal, Sprint 1 Requirements Specification and User Requirements workbook, use-case diagrams, GUI Requirements and Required Application Screens, Sprint 2 Design Package, and the Sprint 1 Backend Setup Plan.
 
-**Dependency on the database design:** The EER model and relational schema (issue #9, Syed Aziz) and the data dictionary (issue #14, Abhishek Adile) have not yet been added to the repository. The model mapping in Section 8 is therefore based on the tables named in the project proposal (users, user roles, projects, test cases, test environments, test executions, test results, defects, priorities, and statuses) and on the approved functional requirements. Section 10 lists each point that must be checked against the approved schema before implementation.
+**Dependency on the database design:** The [EER Model and Relational Schema](Sprint_2_EER_Model_and_Relational_Schema.md) (#9) and the [Data Dictionary and Normalization Review](Sprint_2_Data_Dictionary_and_Normalization_Review.md) (#14) are available in the repository. Section 8 records the original draft model mapping. Section 10 lists the design points to compare against those documents.
 
 ## 2. Architecture Overview
 
@@ -716,7 +716,7 @@ All forms include a CSRF token through Flask-WTF, so another website cannot subm
 
 ## 10. Coordination with the Approved Database Design
 
-The model plan must match the EER model and relational schema from issue #9. Those documents are not in the repository yet, so the points below will be compared with Syed Aziz's schema. Any differences will be corrected in this plan before the models are built in Sprint 3. Section 11 provides this plan's tables as a MySQL script that can be used as a starting point for that schema.
+Compare the draft Flask model mapping in Section 8 with the [EER Model and Relational Schema](Sprint_2_EER_Model_and_Relational_Schema.md) (#9) and the [Data Dictionary](Data_Dictionary.md) (#14). Use the table below to check table and column names, keys, relationships, constraints, and deletion rules. Record any confirmed differences and the changes needed in the model plan.
 
 | # | Design point | This plan proposes | To confirm with the approved schema |
 |---|---|---|---|
