@@ -18,3 +18,13 @@ The table records what the board showed on December 6. The running app already s
 | Requirement | User story | Feature | Evidence |
 |---|---|---|---|
 | FR-01 | US-01 | User sign-in | Signed in to the local app as an Administrator and reached the dashboard. |
+| FR-02 | US-01 | Role-based access | FT-019–FT-042 checked page access across all four roles, including blocking Testers from the Users page. |
+| FR-03 | US-01 | User management | FT-116–FT-131 covered creating, editing, deactivating, and reactivating users, plus duplicate username and email checks. |
+| FR-04 | US-02 | Test environment management | FT-079–FT-085 covered environment management and verified that other roles could view the environment list. |
+| FR-05 | US-03 | Project management and assignments | FT-052–FT-067 covered project management. See the full QA results for the individual checks. |
+| FR-06 | US-05 | Test case management | FT-068–FT-078 covered test case management, including changes to test case records. |
+| FR-07, FR-08, FR-09 | US-06, US-11 | Test runs, history, and results | FT-086–FT-099 covered recording runs and results, preserving recorded results, and protecting runs linked to defects from deletion. FT-140 checked that a run without a result could still be opened. |
+| FR-10, FR-11 | US-07, US-08, US-09 | Defect reporting, assignment, and resolution | FT-100–FT-115 covered creating a defect from a failed run, assigning it to a developer, recording corrective action, and closing it. |
+| FR-14 | Cross-cutting | Input validation | FT-092 checked that actual result text is required. FT-102–FT-103 checked invalid severity and missing defect fields. FT-118–FT-122 covered user form validation. |
+
+[Source: Sprint 4 Functional Test Results](../testing/Sprint_4_Functional_Test_Results.md)
