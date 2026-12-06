@@ -28,3 +28,9 @@ The table records what the board showed on December 6. The running app already s
 | FR-14 | Cross-cutting | Input validation | FT-092 checked that actual result text is required. FT-102–FT-103 checked invalid severity and missing defect fields. FT-118–FT-122 covered user form validation. |
 
 [Source: Sprint 4 Functional Test Results](../testing/Sprint_4_Functional_Test_Results.md)
+
+## Open Items
+
+- #21 and #25 were in Review at the December 6 board snapshot.
+- #22 was in Ready / To Do. The running app shows a dashboard, tables, and navigation. Confirm which deliverables the card owner has submitted for review.
+- #26 was in Ready / To Do, but the Sprint 4 QA report records 141 passing functional tests and lists Kendrick’s approval as pending. Confirm the current review status before updating the card.
