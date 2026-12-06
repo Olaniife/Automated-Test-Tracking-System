@@ -12,3 +12,9 @@ GitHub Sprint Board snapshot taken December 6, 2026.
 | #26 | Test completed functions and maintain a defect log | Ready / To Do |
 
 The table records what the board showed on December 6. The running app already shows a dashboard, tables, and navigation, so the evidence for #22 should be checked against the card’s status. The repository’s Sprint 4 Functional Test Results and Defect Log are the starting points for checking #26.
+
+## Feature Evidence and Requirements
+
+| Requirement | User story | Feature | Evidence |
+|---|---|---|---|
+| FR-01 | US-01 | User sign-in | Signed in to the local app as an Administrator and reached the dashboard. |
