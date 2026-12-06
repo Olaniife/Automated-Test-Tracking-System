@@ -733,6 +733,12 @@ Compare the draft Flask model mapping in Section 8 with the [EER Model and Relat
 
 The column details in Section 8.3 are also shared with Abhishek Adile for the data dictionary (issue #14), and sample data (issue #20) should store user passwords as Werkzeug hashes.
 
+### Comparison with the Sprint 2 EER model and relational schema (#9)
+
+- The two documents agree on the 11 tables, the composite key for project assignments, and the foreign-key delete rules.
+- In Section 8.2, describe a test execution as having **zero or one result**. Both diagrams and the unique constraint on `test_results.execution_id` support this rule.
+- In the EER diagram for #9, show that a defect may have **zero or one assigned developer**. The relational schema allows `defects.assigned_to` to be null, and the business rules confirm that assignment is optional.
+
 ## 11. Draft MySQL Schema Script
 
 The script below turns the tables proposed in Section 8.3 into MySQL statements. It is a starting point for the EER model and relational schema in issue #9, not the approved schema. The database team owns the final design and can change any table, column, or constraint.
