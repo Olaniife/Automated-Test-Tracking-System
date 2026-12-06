@@ -1,6 +1,6 @@
 # Defect Log
 
-**Project:** Automated Test Tracking System  |  **Maintained by:** Abhishek Adile (testing)  |  **Last updated:** November 28, 2026
+**Project:** Automated Test Tracking System  |  **Maintained by:** Abhishek Adile (testing)  |  **Last updated:** December 6, 2026 (re-checked in the [final acceptance test](Final_Acceptance_Test_Report.md): no new defects; DEF-001 to DEF-004 still reproduce, DEF-004 stored procedures now exist)
 
 Severity: **Critical** data loss, security hole or unusable system; **Major** a required function fails or invalid data is saved with no workaround; **Minor** wrong behavior with a workaround or a rule gap; **Trivial** cosmetic. Format defined in the [Sprint 1 acceptance criteria](../requirements/Sprint_1_Acceptance_Criteria_Test_Scenarios_and_Sample_Data.md#7-defect-recording-format).
 

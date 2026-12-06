@@ -102,14 +102,14 @@ FT-100,Defects,Create a defect from a failed execution,POST /executions/5/defect
 FT-101,Defects,A defect cannot be created for a passed execution,POST /executions/1/defects/new (execution 1 Passed),"Refused, no row",HTTP 400; message: The defect was created. | A defect can only be created from an execution whose result is Failed.,Pass
 FT-102,Defects,Invalid severity is rejected,POST severity='Catastrophic',"'Not a valid choice', nothing saved",HTTP 200; Not a valid choice.,Pass
 FT-103,Defects,Title and description are required,POST blank title and description,2 required errors,HTTP 200; This field is required. | This field is required.,Pass
-FT-104,Defects,Test Manager assigns a defect to a Developer,POST /defects/<id>/assign assigned_to=8,"Assigned_to set, status Assigned, assigned date stamped","HTTP 302 -> /defects/11; DB row: {'assigned_to': 8, 'status_name': 'Assigned', 'assigned_date': datetime.datetime(2026, 11, 29, 5, 29, 51)}",Pass
+FT-104,Defects,Test Manager assigns a defect to a Developer,POST /defects/<id>/assign assigned_to=8,"Assigned_to set, status Assigned, assigned date stamped","HTTP 302 -> /defects/11; DB row: {'assigned_to': 8, 'status_name': 'Assigned', 'assigned_date': datetime.datetime(2026, 12, 6, 20, 43, 13)}",Pass
 FT-105,Defects,A deactivated Developer cannot be assigned,POST assigned_to=11 (deactivated),Rejected; assignee unchanged,HTTP 200; Not a valid choice.,Pass
 FT-106,Defects,Only Developers can be assigned (not a Tester),POST assigned_to=4 (Tester),Rejected; assignee unchanged,HTTP 200; Not a valid choice.,Pass
 FT-107,Defects,Resolving needs a corrective action,Developer POSTs status Resolved with blank corrective action,Error; status unchanged,HTTP 200; Describe the corrective action before marking the defect Resolved or Closed.,Pass
 FT-108,Defects,Developer sets In Progress,POST /defects/<id>/resolution status 14,Status In Progress,HTTP 302 -> /defects/11,Pass
-FT-109,Defects,Developer resolves a defect,POST status Resolved with corrective action,"Status Resolved, resolved_date stamped, not closed","HTTP 302 -> /defects/11; DB row: {'status_id': 15, 'resolved_date': datetime.datetime(2026, 11, 29, 5, 29, 52), 'closed_date': None}",Pass
+FT-109,Defects,Developer resolves a defect,POST status Resolved with corrective action,"Status Resolved, resolved_date stamped, not closed","HTTP 302 -> /defects/11; DB row: {'status_id': 15, 'resolved_date': datetime.datetime(2026, 12, 6, 20, 43, 14), 'closed_date': None}",Pass
 FT-110,Defects,A Developer cannot close their own defect,POST status Closed as Developer,Refused; status stays Resolved,HTTP 200; status still Resolved: True,Pass
-FT-111,Defects,Administrator closes a defect,POST status Closed as Administrator,"Status Closed, closed_date stamped","HTTP 302 -> /defects/11; DB row: {'status_id': 16, 'closed_date': datetime.datetime(2026, 11, 29, 5, 29, 53)}",Pass
+FT-111,Defects,Administrator closes a defect,POST status Closed as Administrator,"Status Closed, closed_date stamped","HTTP 302 -> /defects/11; DB row: {'status_id': 16, 'closed_date': datetime.datetime(2026, 12, 6, 20, 43, 14)}",Pass
 FT-112,Defects,A closed defect cannot be reassigned,POST assign on a Closed defect,Refused; assignee unchanged,HTTP 400; message: ,Pass
 FT-113,Defects,Edit a defect's severity and description,POST /defects/<id>/edit as Tester,DB shows Minor,HTTP 302 -> /defects/11,Pass
 FT-114,Defects,Defect list filter by status loads,GET /defects/?status=15,200,defect list filter loads,Pass
