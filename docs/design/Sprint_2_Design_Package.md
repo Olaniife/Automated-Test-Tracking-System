@@ -21,7 +21,7 @@ This design package contains the database, application, graphical user interface
 | Flask application architecture and database-connection plan | Kendrick Kwiwongbaye | Syed Aziz | Reviewed and approved by Ahmed Adekoya.| [Flask Architecture and Connection Plan](Sprint_2_Flask_Architecture_and_Connection_Plan.md) |
 | GUI wireframes and navigation flow | Zulaykha Malik | Luma Fisher | Pending Submission | Link will be added |
 | Requirements traceability record and design decisions | Luma Fisher | Ahmed Adekoya | Reviewed and approved | [Requirements Traceability and Design Decisions](Sprint_2_Requirements_Traceability_and_Design_Decisions.md) |
-| Data dictionary and Third Normal Form review | Abhishek Adile | Syed Aziz | In Review | [Data Dictionary and Normalization Review](Sprint_2_Data_Dictionary_and_Normalization_Review.md), [Data Dictionary](Data_Dictionary.md) |
+| Data dictionary and Third Normal Form review | Abhishek Adile | Syed Aziz | Reviewed and approved by Syed Aziz (PR #33) | [Data Dictionary and Normalization Review](Sprint_2_Data_Dictionary_and_Normalization_Review.md), [Data Dictionary](Data_Dictionary.md) |
 
 ## Proposed Technology Stack
 
