@@ -34,3 +34,11 @@ The table records what the board showed on December 6. The running app already s
 - #21 and #25 were in Review at the December 6 board snapshot.
 - #22 was in Ready / To Do. The running app shows a dashboard, tables, and navigation. Confirm which deliverables the card owner has submitted for review.
 - #26 was in Ready / To Do, but the Sprint 4 QA report records 141 passing functional tests and lists Kendrick’s approval as pending. Confirm the current review status before updating the card.
+
+## Supporting Evidence
+
+- [Application source code](../../app/) — Flask routes, application logic, and page templates.
+- [Sprint 4 functional test results and screenshots](../testing/Sprint_4_Functional_Test_Results.md) — Section 5 shows the sign-in screen, dashboard, forms, and other application screens. Section 8 lists the individual test results.
+- [Functional test results CSV](../testing/Functional_Test_Results.csv) — Detailed QA results.
+- [Defect log](../testing/Defect_Log.md) — Issues recorded during testing.
+- [Sprint 4 user guide and functions documentation](../design/Sprint_4_User_Guide_and_Functions_Documentation.md) — User instructions and documented application features.
