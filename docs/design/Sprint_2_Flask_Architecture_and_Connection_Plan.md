@@ -739,6 +739,12 @@ The column details in Section 8.3 are also shared with Abhishek Adile for the da
 - In Section 8.2, describe a test execution as having **zero or one result**. Both diagrams and the unique constraint on `test_results.execution_id` support this rule.
 - In the EER diagram for #9, show that a defect may have **zero or one assigned developer**. The relational schema allows `defects.assigned_to` to be null, and the business rules confirm that assignment is optional.
 
+### Comparison with the Sprint 2 normalization review (#14)
+
+The normalization review covers the same 11 tables as the Flask model plan and reports that all 11 meet Third Normal Form. It confirms the composite key on `project_assignments` and the unique `test_results.execution_id` constraint, which allows at most one result per execution.
+
+The review identifies three integrity rules that still need a decision: which status category each record can use (DEF-001), whether the database should enforce that defects link only to failed executions (DEF-002), and how defect dates should align with status (DEF-003). These items are pending Syed Aziz's decision. Column-level verification against `Data_Dictionary.md` is still pending.
+
 ## 11. Draft MySQL Schema Script
 
 The script below turns the tables proposed in Section 8.3 into MySQL statements. It is a starting point for the EER model and relational schema in issue #9, not the approved schema. The database team owns the final design and can change any table, column, or constraint.
