@@ -16,4 +16,5 @@
 | Technical demo steps | docs/final/Technical_Demo_Steps.md | Yes |
 | Presentation outline | docs/final/Presentation_Outline.md | Yes |
 | Setup instructions | README.md | Yes |
-| Final report in the instructor's required format (Word/PDF), and presentation slides | Not in the repository | **Needs the team: export or copy from docs/final/** |
+| Final report (Word) | docs/final/Final_Report.docx | Yes |
+| Presentation slides (12) | docs/final/Presentation.pptx | Yes |
