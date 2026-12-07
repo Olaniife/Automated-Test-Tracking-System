@@ -32,9 +32,10 @@ Requires Docker Desktop and [uv](https://docs.astral.sh/uv/). Packages are decla
 
 ```
 docker compose up -d --build db app     # MySQL 8 (schema auto-loaded) + the Flask app on http://localhost:5000
-docker compose exec app flask create-admin                     # first Administrator account
-docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" automated_test_tracking' < database/sample_data.sql   # optional demo data (password Sample#2026)
-docker compose run --rm tests pytest -q # the 404 developer tests, against MySQL
+docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" automated_test_tracking' < database/sample_data.sql   # sample data first (new database only)
+# sign in at http://localhost:5000 as nrahman / Sample#2026 (Administrator)
+docker compose exec app flask create-admin   # optional: an extra Administrator; run it AFTER the sample data (it uses user IDs 1-11)
+docker compose run --rm tests pytest -q # the 417 developer tests, against MySQL
 ```
 
 Without Docker: `uv sync`, copy `.env.example` to `.env`, point it at your MySQL, then `uv run flask --app run run`.

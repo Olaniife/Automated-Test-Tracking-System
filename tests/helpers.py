@@ -3,7 +3,7 @@
 import uuid
 from collections import namedtuple
 from contextlib import contextmanager
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from types import SimpleNamespace
 
 from app.extensions import db
@@ -131,6 +131,12 @@ class SampleData:
         )
         for name, value in fields.items():
             setattr(defect, name, value)
+        # The database requires a Resolved or Closed defect to carry its dates (DEF-003).
+        reported = fields.get("reported_date") or datetime.now()
+        if status_name in ("Resolved", "Closed") and defect.resolved_date is None:
+            defect.resolved_date = reported + timedelta(hours=1)
+        if status_name == "Closed" and defect.closed_date is None:
+            defect.closed_date = defect.resolved_date + timedelta(hours=1)
         self.session.add(defect)
         return defect
 

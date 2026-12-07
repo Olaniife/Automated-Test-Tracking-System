@@ -1,6 +1,9 @@
--- Automated Test Tracking System: approved Sprint 3 MySQL schema
--- Source: Sprint 2 Flask Architecture and Database-Connection Plan, Section 8.3.
--- Submitted for Sprint 3 database implementation review (issue #16).
+-- Automated Test Tracking System: MySQL schema (tables, indexes, stored procedures and views).
+-- Source: Sprint 2 Flask Architecture and Database-Connection Plan, Section 8.3; implemented in Sprint 3
+-- (issue #16) and extended in Sprint 5 and 6 with stored procedures and views.
+-- Status: implemented and tested. Formal approval by the schema owner is not recorded in the repository.
+-- The file name keeps "draft" because other documents and Docker Compose refer to it.
+-- Business-rule triggers and extra CHECK constraints are in proposed_integrity_fixes.sql (load it next).
 -- Requires MySQL 8.0.16 or newer (CHECK constraints are enforced from 8.0.16).
 
 CREATE DATABASE IF NOT EXISTS automated_test_tracking

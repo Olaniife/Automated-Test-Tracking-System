@@ -40,7 +40,7 @@ def register_commands(app):
         tables = db.session.execute(
             text(
                 "SELECT COUNT(*) FROM information_schema.tables "
-                "WHERE table_schema = DATABASE()"
+                "WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE'"
             )
         ).scalar()
         click.echo(f"Connected to MySQL {version}")
@@ -186,6 +186,8 @@ def load_sample_data(password):
             ),
         ]
     )
+    # The database accepts a defect only for an execution whose Failed result is already stored.
+    db.session.flush()
     db.session.add(
         Defect(
             execution=failed,
@@ -196,6 +198,7 @@ def load_sample_data(password):
             status=Status.lookup(Status.DEFECT, "Assigned"),
             reporter=tester,
             assignee=users["Developer"],
+            reported_date=now - timedelta(hours=1),
             assigned_date=now,
         )
     )

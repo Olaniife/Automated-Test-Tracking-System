@@ -8,6 +8,18 @@ class Defect(db.Model):
             "severity IN ('Critical', 'Major', 'Minor', 'Trivial')",
             name="ck_defects_severity",
         ),
+        db.CheckConstraint(
+            "assigned_date IS NULL OR assigned_date >= reported_date",
+            name="ck_defects_assigned_after_reported",
+        ),
+        db.CheckConstraint(
+            "resolved_date IS NULL OR resolved_date >= reported_date",
+            name="ck_defects_resolved_after_reported",
+        ),
+        db.CheckConstraint(
+            "closed_date IS NULL OR resolved_date IS NULL OR closed_date >= resolved_date",
+            name="ck_defects_closed_after_resolved",
+        ),
     )
 
     SEVERITIES = ("Critical", "Major", "Minor", "Trivial")

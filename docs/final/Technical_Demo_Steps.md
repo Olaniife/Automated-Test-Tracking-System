@@ -35,6 +35,6 @@ Every sample account has the password `Sample#2026`. Accounts: `nrahman` (Admini
 
 ## 4. Known limitations to state
 
-- A defect can only be linked to a Failed execution. The application enforces this (FT-101); the database does not (DEF-002).
+- A defect can only be linked to a Failed execution. The application enforces this (FT-101) and so does the database (DEF-002, triggers; DB-089 and DB-094 to DB-097).
 - No sign-in lockout and no security headers (Sprint 4 observation).
 - Tests used an HTTP client and SQL, not manual cross-browser checks.

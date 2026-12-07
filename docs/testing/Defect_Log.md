@@ -9,7 +9,7 @@ Severity: **Critical** data loss, security hole or unusable system; **Major** a 
 | ID | Title | Severity | Owner | Status |
 |---|---|---|---|---|
 | DEF-001 | The database accepts a status of the wrong kind (for example a Failed status on a project) | Major | Syed Aziz (schema, issue #9) with Faheel (issue #16) | Fixed and verified December 6, 2026 (triggers and CHECK constraints now loaded by Docker and the test reset) |
-| DEF-002 | The database accepts a defect linked to an execution that did not fail | Minor | Syed Aziz (schema) and Kendrick Kwiwongbaye (application) | Closed by decision, December 6, 2026: kept as an application rule (FT-101); a trigger would break the single-commit Record test run transaction |
+| DEF-002 | The database accepts a defect linked to an execution that did not fail | Minor | Syed Aziz (schema) and Kendrick Kwiwongbaye (application) | Fixed and verified December 7, 2026: triggers on defects and test_results enforce the rule (DB-089, DB-094 to DB-097); Record test run flushes the execution and result first and stays one transaction |
 | DEF-003 | Defect dates and status can contradict each other | Minor | Syed Aziz (schema) with Faheel | Fixed and verified December 6, 2026 (triggers and CHECK constraints now loaded by Docker and the test reset) |
 | DEF-004 | No views or stored procedures exist, although the proposal lists them (Sprint 3 deliverables and advanced operations) | Major | Faheel (issues #16 and #28) | Fixed and verified December 6, 2026: 3 stored procedures and 4 views |
 | DEF-005 | Project documents and the schema file still say Draft or Pending | Minor | Ahmed Adekoya (issues #10 and #15) and Syed Aziz (issue #9) | Open |
@@ -40,10 +40,10 @@ No **Critical** defect was found. No defect was found in the Sprint 4 functions 
 | Test IDs | DB-089 |
 | Severity | Minor |
 | Responsible owner | Syed Aziz (schema) and Kendrick Kwiwongbaye (application) |
-| Status | Closed by decision, December 6, 2026: kept as an application rule (FT-101); a trigger would break the single-commit Record test run transaction |
+| Status | Fixed and verified December 7, 2026: triggers on defects and test_results enforce the rule (DB-089, DB-094 to DB-097); Record test run flushes the execution and result first and stays one transaction |
 | Steps to reproduce | 1. Run `INSERT INTO defects (execution_id,title,description,severity,priority_id,status_id,reported_by) VALUES (1,'t','d','Minor',2,12,1)` (execution 1 is Passed). |
 | Expected result | Rejected: the proposal connects defects to *failed* executions (objective IV). |
-| Actual result | Accepted. The application refuses it (FT-101: 'A defect can only be created from an execution whose result is Failed'), so only direct SQL can create it. |
+| Actual result | Originally accepted (only the application refused it, FT-101). After the fix, MySQL rejects it with error 1644 'A defect can only belong to an execution with a Failed result'. |
 | Retest | Not fixed by the proposed script on purpose: a trigger would break the `Record test run` transaction, because SQLAlchemy may insert the defect before the result in the same commit. Recommend keeping this as an application rule and documenting it. |
 
 ### DEF-003: Defect dates and status can contradict each other

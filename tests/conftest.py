@@ -12,6 +12,26 @@ from app.models import Priority, Role, Status
 from tests.helpers import SampleData, create_people, create_records, sign_in_as
 
 SCHEMA_FILE = Path(__file__).resolve().parents[1] / "database" / "draft_schema.sql"
+INTEGRITY_FILE = Path(__file__).resolve().parents[1] / "database" / "proposed_integrity_fixes.sql"
+
+
+def split_statements(script):
+    """Split a SQL script into statements, honouring DELIMITER lines (used for triggers and functions)."""
+    delimiter = ";"
+    statements, current = [], []
+    for line in script.splitlines():
+        stripped = line.strip()
+        if stripped.upper().startswith("DELIMITER "):
+            delimiter = stripped.split(None, 1)[1]
+            continue
+        if not stripped or stripped.startswith("--"):
+            continue
+        current.append(line)
+        if stripped.endswith(delimiter):
+            statement = "\n".join(current).rstrip()
+            statements.append(statement[: -len(delimiter)].strip())
+            current = []
+    return [item for item in statements if item]
 
 
 def load_schema(database_uri):
@@ -22,12 +42,10 @@ def load_schema(database_uri):
         raise RuntimeError(
             f"Refusing to rebuild '{test_db}': the test database name must end in _test."
         )
-    script = SCHEMA_FILE.read_text(encoding="utf-8")
-    script = re.sub(r"\bautomated_test_tracking\b", test_db, script)
-    script = "\n".join(
-        line for line in script.splitlines() if not line.lstrip().startswith("--")
-    )
-    statements = [part.strip() for part in script.split(";") if part.strip()]
+    statements = []
+    for path in (SCHEMA_FILE, INTEGRITY_FILE):
+        script = re.sub(r"\bautomated_test_tracking\b", test_db, path.read_text(encoding="utf-8"))
+        statements.extend(split_statements(script))
 
     # Connect to the server without selecting a database, so the test database can be
     # dropped and created. (URL.set(database=None) keeps the old name, so build a new URL.)

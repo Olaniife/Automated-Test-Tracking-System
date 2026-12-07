@@ -281,6 +281,26 @@ def main():
              lambda: (lambda r: (not r[0], "ACCEPTED: a Closed defect with NULL closed_date was stored" if r[0] else r[1]))(
                  db.execute("INSERT INTO defects (execution_id,title,description,severity,priority_id,status_id,reported_by) VALUES (4,'closed no date','d','Minor',2,16,1)")))
 
+    def must_be_rejected(area, title, sql, expected):
+        rec.case(area, title, sql, expected,
+                 lambda: (lambda r: (not r[0], "ACCEPTED: the statement changed the data" if r[0] else r[1]))(db.execute(sql)))
+
+    # DEF-002 follow-up checks: the rule that a defect belongs to an execution with a Failed result,
+    # for inserts (DB-089), moves, and changes to the result itself. Appended last so earlier test IDs keep their numbers.
+    must_be_rejected("Constraints", "Moving a defect to an execution that did not fail",
+                     "UPDATE defects SET execution_id = 1 WHERE defect_id = 1",
+                     "MySQL rejects it (a defect needs a Failed execution)")
+    must_be_rejected("Constraints", "Changing the result of an execution that has defects to Passed",
+                     "UPDATE test_results SET status_id = (SELECT status_id FROM statuses WHERE category='RESULT' AND status_name='Passed') "
+                     "WHERE execution_id = (SELECT execution_id FROM defects WHERE defect_id = 1)",
+                     "MySQL rejects it (the result must stay Failed while defects exist)")
+    must_be_rejected("Constraints", "Deleting the result of an execution that has defects",
+                     "DELETE FROM test_results WHERE execution_id = (SELECT execution_id FROM defects WHERE defect_id = 1)",
+                     "MySQL rejects it (a result with defects cannot be deleted)")
+    must_be_rejected("Constraints", "Defect on an execution that has no result yet",
+                     "INSERT INTO defects (execution_id,title,description,severity,priority_id,status_id,reported_by) VALUES (40,'t','d','Minor',2,12,1)",
+                     "MySQL rejects it (an execution without a result is not a Failed execution)")
+
     db.reset_database(with_sample_data=True)  # leave the database in its clean sample state
 
     print()

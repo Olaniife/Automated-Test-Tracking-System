@@ -14,10 +14,10 @@
 |---|---|---|---|---|
 | Functional (GUI over HTTP, checked in MySQL), `qa/functional_tests.py` | 141 | 141 | 0 | 0 |
 | System: integration, transactions, reports, search, performance, `qa/system_tests.py` | 60 | 60 | 0 | 0 |
-| Developers' pytest suite, run in Docker (image rebuilt from this build) | 404 | 404 | 0 | 0 |
-| Database operations and constraints, `qa/db_tests.py` | 93 | 92 | 1 | 0 |
+| Developers' pytest suite, run in Docker (image rebuilt from this build) | 417 | 417 | 0 | 0 |
+| Database operations and constraints, `qa/db_tests.py` | 97 | 97 | 0 | 0 |
 
-Regression result: every feature that passed in Sprint 4 and Sprint 5 still passes on the final build. The 404 pytest tests all pass. The final build adds four database views and applies the integrity triggers and checks, which fixes DEF-001, DEF-003 and DEF-004. The one remaining failure (DB-089, DEF-002) is a documented application rule. **No new defect was found and none is in the GUI or application code.**
+Regression result: every feature that passed in Sprint 4 and Sprint 5 still passes on the final build. The 417 pytest tests all pass. The final build adds four database views and applies the integrity triggers and checks, which fixes DEF-001, DEF-002, DEF-003 and DEF-004. Database tests DB-094 to DB-097 cover the defect-to-failed-execution rule. **No new defect was found and none is in the GUI or application code.**
 
 ## 2. Requirements acceptance
 
@@ -34,7 +34,7 @@ Regression result: every feature that passed in Sprint 4 and Sprint 5 still pass
 | Performance with 1,200+ executions | ST-059, ST-060 | Pass |
 | Stored procedures and views | DB-091 (3 procedures), DB-092 (4 views) | Pass |
 | Database enforces status category and date rules | DB-086 to DB-088, DB-090, DB-093 | Pass |
-| Database refuses a defect on a non-failed execution | DB-089 | **Fail** (DEF-002, enforced by the application instead, FT-101) |
+| Database refuses a defect on a non-failed execution, moving a defect to one, changing or deleting the result of an execution that has defects | DB-089, DB-094 to DB-097 | Pass |
 
 ## 3. Defects
 
@@ -45,7 +45,7 @@ Full details are in the [Defect Log](Defect_Log.md).
 | DEF-001 wrong-category status accepted | DB-086 to DB-088 | Major | **Fixed and verified**: triggers in `database/proposed_integrity_fixes.sql` are loaded by Docker and by the test reset |
 | DEF-003 contradictory defect dates | DB-090, DB-093 | Minor | **Fixed and verified** (CHECK constraints and triggers) |
 | DEF-004 no views or procedures | DB-091, DB-092 | Major | **Fixed and verified**: 3 stored procedures and 4 views (`vw_execution_history`, `vw_failed_tests`, `vw_unresolved_defects`, `vw_project_status_summary`) |
-| DEF-002 defect on a non-failed execution | DB-089 | Minor | **Open by design**: the application refuses it (FT-101). A database trigger would break the single-commit "Record test run" transaction, so the rule stays in the application |
+| DEF-002 defect on a non-failed execution | DB-089 | Minor | **Fixed and verified**: triggers on `defects` and `test_results` enforce it. "Record test run" flushes the execution and result before the defect, so it stays one transaction that rolls back as a whole |
 | DEF-005 documents still say Draft or Pending | n/a | Minor | Open: document owners |
 
 ## 4. Not run

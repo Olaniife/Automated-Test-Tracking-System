@@ -32,6 +32,7 @@ def test_create_and_read_back_a_full_testing_record(session, make):
         status=Status.lookup(Status.DEFECT, "Assigned"),
         reporter=tester,
         assignee=developer,
+        reported_date=datetime(2026, 10, 1, 9, 0),
         assigned_date=datetime(2026, 10, 1, 11, 0),
     )
     session.add(defect)
@@ -83,6 +84,8 @@ def test_delete_is_saved(session, make):
     execution = make.execution(
         make.test_case(make.project(creator=tester), tester), make.environment(), tester
     )
+    make.result(execution, "Failed")
+    session.flush()
     defect = Defect(
         execution=execution,
         title="Entered by mistake",

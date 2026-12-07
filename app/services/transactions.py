@@ -3,7 +3,9 @@
 Each function checks its business rules first and raises TransactionRefused (with a
 message for the user) if one is broken. Otherwise it adds every change to the session
 without saving. The route then saves everything with one commit, so either all of the
-changes are saved or, if MySQL rejects any of them, none are.
+changes are saved or, if MySQL rejects any of them, none are. record_test_run sends the execution
+and result to MySQL (flush, not commit) before it adds a defect, because the database requires
+the Failed result to exist first.
 """
 
 from datetime import datetime
@@ -80,6 +82,10 @@ def record_test_run(
 
         new_defect = None
         if defect is not None:
+            # The database only accepts a defect for an execution whose Failed result already exists
+            # (rule DEF-002), so send the execution and result to MySQL first. Nothing is committed here:
+            # the route's single commit still saves all three rows together, and a rollback removes them.
+            db.session.flush()
             new_defect = Defect(
                 execution=execution,
                 title=defect["title"],

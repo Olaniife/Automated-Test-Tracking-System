@@ -36,6 +36,8 @@ def test_invalid_severity_is_rejected(session, make):
     execution = make.execution(
         make.test_case(make.project(creator=tester), tester), make.environment(), tester
     )
+    make.result(execution, "Failed")
+    session.flush()
     session.add(
         Defect(
             execution=execution,
@@ -128,3 +130,84 @@ def test_deleting_a_project_removes_its_member_assignments(session, make):
         {"id": project_id},
     ).scalar()
     assert remaining == 0
+
+
+# ---- DEF-002: a defect may only belong to an execution whose result is Failed ----------
+
+
+def failed_and_other_executions(make, other_result):
+    """One Failed execution, plus a second execution with `other_result` (None means no result yet)."""
+    tester = make.user("Tester")
+    test_case = make.test_case(make.project(creator=tester), tester)
+    environment = make.environment()
+    failed = make.execution(test_case, environment, tester)
+    make.result(failed, "Failed")
+    other = make.execution(test_case, environment, tester)
+    if other_result:
+        make.result(other, other_result)
+    return tester, failed, other
+
+
+def test_defect_is_accepted_for_a_failed_execution(session, make):
+    tester, failed, _ = failed_and_other_executions(make, "Passed")
+    session.flush()
+    defect = make.defect(failed, tester)
+    session.commit()
+    assert defect.defect_id is not None
+
+
+@pytest.mark.parametrize("other_result", ["Passed", "Blocked", "Skipped", None])
+def test_defect_is_rejected_for_an_execution_that_did_not_fail(session, make, other_result):
+    tester, _, other = failed_and_other_executions(make, other_result)
+    session.flush()
+    make.defect(other, tester)
+    with pytest.raises(REJECTED, match="Failed result"):
+        session.commit()
+
+
+def test_defect_cannot_be_moved_to_an_execution_that_did_not_fail(session, make):
+    tester, failed, other = failed_and_other_executions(make, "Passed")
+    session.flush()
+    defect = make.defect(failed, tester)
+    session.commit()
+    defect.execution = other
+    with pytest.raises(REJECTED, match="Failed result"):
+        session.commit()
+
+
+def test_defect_can_be_moved_to_another_failed_execution(session, make):
+    tester, failed, other = failed_and_other_executions(make, "Failed")
+    session.flush()
+    defect = make.defect(failed, tester)
+    session.commit()
+    defect.execution = other
+    session.commit()
+    assert defect.execution_id == other.execution_id
+
+
+def test_result_with_defects_cannot_be_changed_to_passed(session, make):
+    tester, failed, _ = failed_and_other_executions(make, None)
+    session.flush()
+    make.defect(failed, tester)
+    session.commit()
+    failed.result.status = Status.lookup(Status.RESULT, "Passed")
+    with pytest.raises(REJECTED, match="must stay a Failed result"):
+        session.commit()
+
+
+def test_result_with_defects_cannot_be_deleted(session, make):
+    tester, failed, _ = failed_and_other_executions(make, None)
+    session.flush()
+    make.defect(failed, tester)
+    session.commit()
+    with pytest.raises(REJECTED):
+        session.execute(text("DELETE FROM test_results WHERE execution_id = :id"), {"id": failed.execution_id})
+        session.commit()
+
+
+def test_result_without_defects_can_still_change(session, make):
+    _, failed, _ = failed_and_other_executions(make, None)
+    session.flush()
+    failed.result.status = Status.lookup(Status.RESULT, "Passed")
+    session.commit()
+    assert failed.result.status.status_name == "Passed"
