@@ -78,7 +78,7 @@ def reset_database(with_sample_data=True, name="automated_test_tracking"):
             cur.execute(f"DROP DATABASE IF EXISTS `{name}`")
             for statement in statements(ROOT / "database" / "draft_schema.sql"):
                 cur.execute(statement)
-            if os.getenv("QA_APPLY_FIXES") == "1":  # verify the proposed integrity fixes
+            if os.getenv("QA_APPLY_FIXES", "1") == "1":  # integrity triggers are part of the final schema (set 0 to skip)
                 for statement in statements(ROOT / "database" / "proposed_integrity_fixes.sql"):
                     cur.execute(statement)
             if with_sample_data:

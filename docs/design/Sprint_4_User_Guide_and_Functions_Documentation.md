@@ -159,7 +159,7 @@ Other examples: [Wrong password](../testing/screenshots/02_login_wrong_password.
 
 The Sprint 4 backend record identifies FR-01 through FR-11 and FR-14 as implemented, with list-level filtering for FR-12. Full cross-record search and the six reports (FR-13) were scheduled for Sprint 5. The later repository includes these features and three predefined transactions: Record test run, Retest fix and Hand over defects. Detailed instructions for those operations belong in issue #31. Their appearance in the screenshots does not establish that they existed at the Sprint 4 deadline.
 
-The team's November 28 functional test report records 141 of 141 functional tests passing, and 404 developer tests passing. These are the team's reported results, not independently executed tests for this guide. The defect log still records database-level integrity gaps, missing SQL views and stored procedures in the reviewed snapshot, and outstanding design approvals. Authentication observations include absence of sign-in lockout and security headers. Project-specific access scope remains a clarification item. Use the application forms rather than direct SQL for normal user operations.
+The team's November 28 functional test report records 141 of 141 functional tests passing, and 404 developer tests passing. These are the team's reported results, not independently executed tests for this guide. In the final build (December 6, 2026) the database triggers, four views and three stored procedures are in place; the only open database gap is that a defect can be linked to a non-failed execution when SQL is used directly (DEF-002), which the application refuses. Authentication observations include absence of sign-in lockout and security headers. Project-specific access scope remains a clarification item. Use the application forms rather than direct SQL for normal user operations.
 
 Before finalizing the guide for issue #44, confirm the final application URL, screen labels, permissions, screenshots and outstanding limitations with Kendrick, Syed and Zulaykha. Ahmed's review is pending.
 
@@ -172,3 +172,10 @@ Before finalizing the guide for issue #44, confirm the final application URL, sc
 - [Sprint 5 search, reports and transactions documentation](../setup/Sprint_5_Search_Reports_and_Transactions_Test_Results.md).
 - [Defect log](../testing/Defect_Log.md).
 - Application source: `app/templates/`, `app/forms/`, `app/routes/`, `app/utils/permissions.py`.
+
+
+## 8. Predefined transactions (final build)
+
+- **Record test run** (Tester or Administrator): select **Record test run** on the Dashboard, Executions list or a test case. Choose the test case and environment, enter the result, and optionally tick the option to create a defect for a failed run. Everything is saved together or nothing is saved.
+- **Retest fix**: on a Resolved defect select **Retest**. A Passed retest closes the defect; a Failed retest reopens it. The retest is recorded as a new execution.
+- **Hand over defects** (Administrator): on a Developer's user page select **Hand over to another Developer** to move their open defects to another active Developer.

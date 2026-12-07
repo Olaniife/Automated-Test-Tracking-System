@@ -3,7 +3,7 @@
 **Project:** Automated Test Tracking System  |  **Course:** CSCI 695
 **GitHub Issue:** #45  |  **Owner:** Abhishek Adile  |  **Reviewer:** Syed Aziz
 **Sprint:** Sprint 6  |  **Test date:** December 6, 2026
-**Build tested:** branch `abhishek/testing-and-docs`, based on commit `c29fcef` (main line at the time of testing)
+**Build tested:** `main` after PR #47, plus the schema changes in the pull request that carries this report
 **Environment:** Docker Compose stack: Flask app on http://localhost:5000, MySQL 8.0.46 (`mysql:8.0`), sample data from `scripts/generate_sample_data.py`
 
 > Confirmation with Syed on the exact build and sample data is still open: this report used the Docker build and sample data in the repository. Syed's review is the last step before closing the issue.
@@ -14,10 +14,10 @@
 |---|---|---|---|---|
 | Functional (GUI over HTTP, checked in MySQL), `qa/functional_tests.py` | 141 | 141 | 0 | 0 |
 | System: integration, transactions, reports, search, performance, `qa/system_tests.py` | 60 | 60 | 0 | 0 |
-| Developers' pytest suite, run in Docker | 407 | 407 | 0 | 0 |
-| Database operations and constraints, `qa/db_tests.py` | 93 | 86 | 7 | 0 |
+| Developers' pytest suite, run in Docker (image rebuilt from this build) | 404 | 404 | 0 | 0 |
+| Database operations and constraints, `qa/db_tests.py` | 93 | 92 | 1 | 0 |
 
-Regression result: every feature that passed in Sprint 4 and Sprint 5 still passes on the final build. The pytest suite grew from 404 to 407 tests, all passing. All 7 failures are database-design gaps already logged as DEF-001 to DEF-004. **No new defect was found and none is in the GUI or application code.**
+Regression result: every feature that passed in Sprint 4 and Sprint 5 still passes on the final build. The 404 pytest tests all pass. The final build adds four database views and applies the integrity triggers and checks, which fixes DEF-001, DEF-003 and DEF-004. The one remaining failure (DB-089, DEF-002) is a documented application rule. **No new defect was found and none is in the GUI or application code.**
 
 ## 2. Requirements acceptance
 
@@ -32,22 +32,21 @@ Regression result: every feature that passed in Sprint 4 and Sprint 5 still pass
 | Search and filters | ST-035 to ST-053 (counts equal SQL) | Pass |
 | Validation messages, 404 page, CSV formula-injection protection | FT-137 to FT-141, ST-031, ST-033 | Pass |
 | Performance with 1,200+ executions | ST-059, ST-060 | Pass |
-| Stored procedures | DB-091 (3 found) | Pass |
-| Database views | DB-092 (0 found) | **Fail** (DEF-004) |
-| Database enforces status category, defect/execution and date rules | DB-086 to DB-090, DB-093 | **Fail** (DEF-001 to DEF-003) |
+| Stored procedures and views | DB-091 (3 procedures), DB-092 (4 views) | Pass |
+| Database enforces status category and date rules | DB-086 to DB-088, DB-090, DB-093 | Pass |
+| Database refuses a defect on a non-failed execution | DB-089 | **Fail** (DEF-002, enforced by the application instead, FT-101) |
 
-## 3. Unresolved defects
+## 3. Defects
 
 Full details are in the [Defect Log](Defect_Log.md).
 
-| ID | Failing tests | Severity | Owner | State on December 6 |
-|---|---|---|---|---|
-| DEF-001 wrong-category status accepted | DB-086, DB-087, DB-088 | Major | Syed Aziz, Faheel | Open. Fix verified in `DB_Test_Results_with_proposed_fixes.csv` (these now pass), not yet applied |
-| DEF-002 defect on a non-failed execution | DB-089 | Minor | Syed Aziz, Kendrick | Open. Decision needed. The application already refuses it (FT-101) |
-| DEF-003 contradictory defect dates | DB-090, DB-093 | Minor | Syed Aziz, Faheel | Open. Fix verified, not yet applied |
-| DEF-004 no views | DB-092 | Major | Faheel | Partly resolved. 3 stored procedures now exist (DB-091 passes). Views are still missing |
-
-None of these makes the application unusable. The GUI blocks each invalid case, and a database-level guard is missing only for direct SQL access. Retest of the proposed fixes: DB-086 to DB-088, DB-090 and DB-093 pass with them applied. DB-089 and DB-092 still fail with them applied.
+| ID | Tests | Severity | State on December 6 |
+|---|---|---|---|
+| DEF-001 wrong-category status accepted | DB-086 to DB-088 | Major | **Fixed and verified**: triggers in `database/proposed_integrity_fixes.sql` are loaded by Docker and by the test reset |
+| DEF-003 contradictory defect dates | DB-090, DB-093 | Minor | **Fixed and verified** (CHECK constraints and triggers) |
+| DEF-004 no views or procedures | DB-091, DB-092 | Major | **Fixed and verified**: 3 stored procedures and 4 views (`vw_execution_history`, `vw_failed_tests`, `vw_unresolved_defects`, `vw_project_status_summary`) |
+| DEF-002 defect on a non-failed execution | DB-089 | Minor | **Open by design**: the application refuses it (FT-101). A database trigger would break the single-commit "Record test run" transaction, so the rule stays in the application |
+| DEF-005 documents still say Draft or Pending | n/a | Minor | Open: document owners |
 
 ## 4. Not run
 

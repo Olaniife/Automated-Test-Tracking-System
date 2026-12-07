@@ -305,3 +305,74 @@ SQL SECURITY INVOKER
 UPDATE test_environments
 SET is_active = FALSE
 WHERE environment_id = p_environment_id;
+
+-- ---------------------------------------------------------------
+-- Views (read-only summaries that the reports and the demo can query directly)
+-- ---------------------------------------------------------------
+
+CREATE VIEW vw_execution_history AS
+SELECT
+    te.execution_id,
+    p.project_name,
+    tc.case_code,
+    tc.title AS test_case,
+    env.environment_name,
+    te.execution_date,
+    rs.status_name AS result,
+    CONCAT(u.first_name, ' ', u.last_name) AS executed_by
+FROM test_executions te
+JOIN test_cases tc ON tc.test_case_id = te.test_case_id
+JOIN projects p ON p.project_id = tc.project_id
+JOIN test_environments env ON env.environment_id = te.environment_id
+JOIN users u ON u.user_id = te.executed_by
+LEFT JOIN test_results tr ON tr.execution_id = te.execution_id
+LEFT JOIN statuses rs ON rs.status_id = tr.status_id;
+
+CREATE VIEW vw_failed_tests AS
+SELECT
+    te.execution_id,
+    p.project_name,
+    tc.case_code,
+    tc.title AS test_case,
+    env.environment_name,
+    te.execution_date,
+    tr.actual_result
+FROM test_executions te
+JOIN test_cases tc ON tc.test_case_id = te.test_case_id
+JOIN projects p ON p.project_id = tc.project_id
+JOIN test_environments env ON env.environment_id = te.environment_id
+JOIN test_results tr ON tr.execution_id = te.execution_id
+JOIN statuses rs ON rs.status_id = tr.status_id
+WHERE rs.status_name = 'Failed';
+
+CREATE VIEW vw_unresolved_defects AS
+SELECT
+    d.defect_id,
+    d.title,
+    d.severity,
+    pr.priority_name,
+    ds.status_name AS defect_status,
+    CONCAT(a.first_name, ' ', a.last_name) AS assigned_to,
+    d.reported_date
+FROM defects d
+JOIN priorities pr ON pr.priority_id = d.priority_id
+JOIN statuses ds ON ds.status_id = d.status_id
+LEFT JOIN users a ON a.user_id = d.assigned_to
+WHERE ds.status_name NOT IN ('Resolved', 'Closed');
+
+CREATE VIEW vw_project_status_summary AS
+SELECT
+    p.project_id,
+    p.project_name,
+    s.status_name AS project_status,
+    COUNT(DISTINCT tc.test_case_id) AS test_case_count,
+    COUNT(DISTINCT te.execution_id) AS execution_count,
+    SUM(CASE WHEN rs.status_name = 'Passed' THEN 1 ELSE 0 END) AS passed_count,
+    SUM(CASE WHEN rs.status_name = 'Failed' THEN 1 ELSE 0 END) AS failed_count
+FROM projects p
+JOIN statuses s ON s.status_id = p.status_id
+LEFT JOIN test_cases tc ON tc.project_id = p.project_id
+LEFT JOIN test_executions te ON te.test_case_id = tc.test_case_id
+LEFT JOIN test_results tr ON tr.execution_id = te.execution_id
+LEFT JOIN statuses rs ON rs.status_id = tr.status_id
+GROUP BY p.project_id, p.project_name, s.status_name;
